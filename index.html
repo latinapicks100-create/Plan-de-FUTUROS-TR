@@ -1,0 +1,1845 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Plan de Futuros Tracker</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:'Segoe UI',system-ui,sans-serif;background:#f1f5f9;color:#111;min-height:100vh}
+  :root{
+    --green:#16a34a;--green-light:#dcfce7;--red:#dc2626;--red-light:#fee2e2;
+    --yellow:#ca8a04;--yellow-light:#fef9c3;--blue:#2563eb;--blue-light:#dbeafe;
+    --gray:#6b7280;--border:#e2e8f0;--card:#fff;--accent:#22c55e;
+  }
+
+  /* ── Topbar ── */
+  .topbar{background:#0f172a;padding:12px 28px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.3)}
+  .topbar-brand{color:#fff;font-weight:800;font-size:17px;letter-spacing:-0.5px;display:flex;align-items:center;gap:8px}
+  .topbar-brand span{background:#22c55e;color:#fff;font-size:10px;padding:2px 7px;border-radius:99px;font-weight:700;letter-spacing:1px}
+  .topbar-info{color:#64748b;font-size:12px}
+
+  /* ── Layout ── */
+  .wrap{max-width:1060px;margin:0 auto;padding:28px 18px}
+
+  /* ── Page header ── */
+  .page-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:26px;flex-wrap:wrap;gap:12px}
+  .page-title{font-size:32px;font-weight:800;letter-spacing:-1px;line-height:1}
+  .page-sub{color:#64748b;font-size:14px;margin-top:5px}
+
+  /* ── Tabs ── */
+  .tabs{display:flex;gap:4px;background:#e2e8f0;border-radius:10px;padding:4px;width:fit-content}
+  .tab{padding:8px 20px;border-radius:7px;border:none;cursor:pointer;font-size:13px;font-weight:500;transition:.15s;background:transparent;color:#64748b}
+  .tab.active{background:#fff;color:#111;font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.1)}
+
+  /* ── KPI Grid ── */
+  .kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:20px}
+  .kpi{background:#fff;border-radius:14px;border:1.5px solid var(--border);padding:18px 20px}
+  .kpi-label{font-size:10px;font-weight:700;color:#94a3b8;letter-spacing:.8px;text-transform:uppercase;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center}
+  .kpi-label i{font-size:18px;font-style:normal}
+  .kpi-value{font-size:26px;font-weight:800;letter-spacing:-1px}
+  .kpi-value.green{color:#16a34a}
+  .kpi-value.red{color:#dc2626}
+  .kpi-value.yellow{color:#ca8a04}
+  .kpi-value.blue{color:#2563eb}
+
+  /* ── 2-col grid ── */
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}
+  .card{background:#fff;border-radius:14px;border:1.5px solid var(--border);padding:20px 22px}
+  .card-title{font-weight:700;font-size:15px;margin-bottom:3px}
+  .card-sub{font-size:12px;color:#94a3b8;margin-bottom:14px}
+
+  /* ── Chart container ── */
+  .chart-wrap{position:relative;height:200px}
+
+  /* ── Group / Ranking rows ── */
+  .rank-row{display:flex;justify-content:space-between;align-items:flex-start;padding:11px 14px;border-radius:10px;margin-bottom:7px;cursor:pointer;border:1.5px solid var(--border);background:#fafafa;transition:.15s}
+  .rank-row:hover{border-color:#22c55e;background:#f0fdf4}
+  .rank-row.active-group{border-color:#22c55e;background:#f0fdf4}
+  .rank-name{font-weight:700;font-size:14px;margin-bottom:4px}
+  .rank-meta{display:flex;gap:14px;flex-wrap:wrap;font-size:11px;color:#64748b}
+  .rank-meta b{color:#111}
+  .rank-profit{font-weight:800;font-size:15px;white-space:nowrap}
+
+  /* ── Group detail card ── */
+  .group-card{background:#fff;border-radius:14px;border:1.5px solid var(--border);padding:18px 22px;margin-bottom:16px;border-left:5px solid #22c55e}
+  .group-label{font-size:10px;font-weight:700;color:#94a3b8;letter-spacing:.8px;text-transform:uppercase;margin-bottom:4px}
+  .group-name{font-weight:800;font-size:20px;margin-bottom:14px}
+  .group-stats{display:flex;gap:30px;flex-wrap:wrap}
+  .group-stat label{display:block;font-size:11px;color:#94a3b8;margin-bottom:2px}
+  .group-stat span{font-size:18px;font-weight:700}
+  .group-stat span.green{color:#16a34a}
+  .group-stat span.red{color:#dc2626}
+  .group-stat span.yellow{color:#ca8a04}
+
+  /* ── Pausa banner ── */
+  .pausa-banner{display:flex;align-items:center;gap:12px;padding:12px 18px;border-radius:12px;margin-bottom:18px;font-size:13px;font-weight:600;border:1.5px solid}
+  .pausa-ok{background:#f0fdf4;border-color:#86efac;color:#15803d}
+  .pausa-warn{background:#fef9c3;border-color:#fde047;color:#854d0e}
+  .pausa-stop{background:#fee2e2;border-color:#fca5a5;color:#b91c1c}
+
+  /* ── Controls row ── */
+  .controls{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;flex-wrap:wrap;gap:10px}
+  .controls-left{display:flex;gap:8px;flex-wrap:wrap}
+  .controls-right{display:flex;gap:8px}
+  select,input[type=text],input[type=date],input[type=number],textarea{
+    padding:8px 12px;border-radius:8px;border:1.5px solid var(--border);font-size:13px;background:#fff;
+    outline:none;font-family:inherit;transition:.15s;color:#111
+  }
+  select:focus,input:focus,textarea:focus{border-color:#22c55e}
+
+  /* ── Buttons ── */
+  .btn{padding:9px 18px;border-radius:9px;border:none;cursor:pointer;font-size:13px;font-weight:700;transition:.15s;font-family:inherit}
+  .btn-green{background:#22c55e;color:#fff}
+  .btn-green:hover{background:#16a34a}
+  .btn-red{background:#fee2e2;color:#b91c1c}
+  .btn-red:hover{background:#fecaca}
+  .btn-yellow{background:#fef9c3;color:#854d0e}
+  .btn-yellow:hover{background:#fde047}
+  .btn-outline{background:#fff;border:1.5px solid var(--border);color:#374151}
+  .btn-outline:hover{background:#f9fafb}
+
+  /* ── Pill filters ── */
+  .firm-pills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+  .pill{padding:6px 14px;border-radius:99px;border:1.5px solid var(--border);background:#fff;font-size:12px;font-weight:600;cursor:pointer;transition:.15s;color:#64748b}
+  .pill:hover{border-color:#22c55e;color:#16a34a}
+  .pill.active-pill{background:#111;color:#fff;border-color:#111}
+
+  /* ── Table ── */
+  .table-wrap{overflow-x:auto}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  thead tr{border-bottom:1.5px solid var(--border)}
+  th{text-align:left;padding:9px 12px;color:#94a3b8;font-weight:700;font-size:11px;letter-spacing:.6px;white-space:nowrap}
+  td{padding:11px 12px;border-bottom:1px solid #f1f5f9;vertical-align:middle}
+  tr:last-child td{border-bottom:none}
+  tr:hover td{background:#f8fafc}
+  .badge{display:inline-block;font-size:11px;padding:3px 10px;border-radius:99px;font-weight:700;white-space:nowrap}
+  .badge-green{background:#dcfce7;color:#15803d}
+  .badge-red{background:#fee2e2;color:#b91c1c}
+  .badge-yellow{background:#fef9c3;color:#854d0e}
+  .badge-blue{background:#dbeafe;color:#1d4ed8}
+  .badge-gray{background:#f1f5f9;color:#475569}
+  .amount-pos{color:#16a34a;font-weight:700}
+  .amount-neg{color:#dc2626;font-weight:700}
+  .amount-zero{color:#94a3b8;font-weight:600}
+  .actions-cell{display:flex;gap:6px}
+  .btn-icon{background:none;border:none;cursor:pointer;font-size:15px;padding:2px 4px;border-radius:5px;line-height:1;transition:.1s}
+  .btn-icon:hover{background:#f1f5f9}
+
+  /* ── Pagination ── */
+  .pagination{display:flex;justify-content:space-between;align-items:center;margin-top:14px;padding-top:12px;border-top:1px solid var(--border)}
+  .pagination span{font-size:13px;color:#64748b}
+  .pag-btns{display:flex;gap:8px}
+
+  /* ── Modal ── */
+  .modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:500;display:flex;align-items:center;justify-content:center;padding:16px}
+  .modal{background:#fff;border-radius:16px;padding:28px;width:560px;max-width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 24px 64px rgba(0,0,0,.2)}
+  .modal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}
+  .modal-title{font-size:18px;font-weight:800}
+  .modal-close{background:none;border:none;font-size:24px;cursor:pointer;color:#94a3b8;line-height:1;padding:0 4px}
+  .modal-close:hover{color:#111}
+  .form-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .form-full{grid-column:1/-1}
+  .form-group label{display:block;font-size:12px;font-weight:700;color:#374151;margin-bottom:5px}
+  .form-group input,.form-group select,.form-group textarea{width:100%}
+  .modal-footer{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}
+
+  /* ── Reglas ── */
+  .rules-section{margin-bottom:20px}
+  .rules-section-title{font-size:13px;font-weight:800;color:#374151;text-transform:uppercase;letter-spacing:.6px;border-bottom:2px solid #e2e8f0;padding-bottom:8px;margin-bottom:12px}
+  .rule-row{display:flex;gap:12px;padding:10px 14px;border-radius:10px;border:1.5px solid var(--border);background:#fafafa;margin-bottom:7px;align-items:flex-start}
+  .rule-key{font-size:12px;font-weight:700;color:#111;min-width:200px;flex-shrink:0}
+  .rule-val{font-size:12px;color:#22c55e;font-weight:700;min-width:160px;flex-shrink:0}
+  .rule-note{font-size:11px;color:#94a3b8}
+
+  /* ── Empty ── */
+  .empty{color:#94a3b8;font-size:13px;padding:20px 0;text-align:center}
+
+  /* ── Responsive ── */
+  @media(max-width:680px){
+    .kpi-grid{grid-template-columns:1fr 1fr}
+    .two-col{grid-template-columns:1fr}
+    .form-grid{grid-template-columns:1fr}
+    .rank-meta{gap:8px}
+    .group-stats{gap:14px}
+    .rule-row{flex-direction:column;gap:4px}
+    .rule-key{min-width:unset}
+  }
+  @media(max-width:420px){.kpi-grid{grid-template-columns:1fr}}
+
+  /* ── Trading Calendar ── */
+  .cal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;flex-wrap:wrap;gap:12px}
+  .cal-nav{display:flex;align-items:center;gap:14px}
+  .cal-nav-btn{background:#fff;border:1.5px solid var(--border);border-radius:8px;padding:6px 14px;cursor:pointer;font-size:13px;font-weight:600;color:#374151;transition:.15s}
+  .cal-nav-btn:hover{border-color:#22c55e;color:#16a34a}
+  .cal-month-label{font-size:17px;font-weight:800;letter-spacing:-0.5px;min-width:160px;text-align:center}
+  .cal-filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  .cal-toggle{display:flex;gap:0;border-radius:8px;overflow:hidden;border:1.5px solid var(--border)}
+  .cal-toggle-btn{padding:6px 14px;border:none;cursor:pointer;font-size:12px;font-weight:600;background:#fff;color:#64748b;transition:.15s}
+  .cal-toggle-btn.active{background:#111;color:#fff}
+  .cal-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+  .cal-kpi{background:#fff;border-radius:12px;border:1.5px solid var(--border);padding:14px 18px;display:flex;align-items:center;gap:12px}
+  .cal-kpi-icon{font-size:22px;line-height:1}
+  .cal-kpi-label{font-size:10px;font-weight:700;color:#94a3b8;letter-spacing:.7px;text-transform:uppercase;margin-bottom:3px}
+  .cal-kpi-val{font-size:20px;font-weight:800;letter-spacing:-0.5px}
+  .cal-grid-wrap{overflow-x:auto}
+  .cal-grid{width:100%;border-collapse:collapse;min-width:620px}
+  .cal-grid th{padding:8px 6px;text-align:center;font-size:11px;font-weight:700;color:#94a3b8;letter-spacing:.6px;text-transform:uppercase;border-bottom:2px solid var(--border)}
+  .cal-grid th.th-week{color:#64748b}
+  .cal-cell{vertical-align:top;padding:6px;border:1px solid #f1f5f9;min-width:80px;height:80px;position:relative;background:#fff;transition:.15s}
+  .cal-cell:hover{background:#f8fafc}
+  .cal-cell.empty-day{background:#f8fafc}
+  .cal-cell.today{border:2px solid #22c55e!important}
+  .cal-day-num{font-size:11px;font-weight:700;color:#94a3b8;margin-bottom:4px}
+  .cal-day-pnl{font-size:13px;font-weight:800;letter-spacing:-0.3px}
+  .cal-day-pnl.pos{color:#16a34a}
+  .cal-day-pnl.neg{color:#dc2626}
+  .cal-day-pnl.zero{color:#94a3b8}
+  .cal-day-trades{font-size:10px;color:#94a3b8;margin-top:2px}
+  .cal-week-cell{vertical-align:middle;padding:6px 10px;background:#f8fafc;border:1px solid #f1f5f9;text-align:right;white-space:nowrap;min-width:90px}
+  .cal-week-label{font-size:10px;font-weight:700;color:#94a3b8;margin-bottom:2px}
+  .cal-week-pnl{font-size:13px;font-weight:800}
+  .cal-week-pnl.pos{color:#16a34a}
+  .cal-week-pnl.neg{color:#dc2626}
+  .cal-week-trades{font-size:10px;color:#94a3b8}
+  .cal-day-bar{position:absolute;bottom:0;left:0;right:0;height:3px;border-radius:0 0 4px 4px}
+  .cal-day-bar.pos{background:#22c55e}
+  .cal-day-bar.neg{background:#ef4444}
+  .year-view-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:4px}
+  .year-month-card{background:#fff;border-radius:12px;border:1.5px solid var(--border);padding:14px;cursor:pointer;transition:.15s}
+  .year-month-card:hover{border-color:#22c55e;background:#f0fdf4}
+  .year-month-name{font-size:13px;font-weight:700;margin-bottom:8px}
+  .year-month-pnl{font-size:18px;font-weight:800;letter-spacing:-0.5px}
+  .year-month-meta{font-size:11px;color:#94a3b8;margin-top:3px}
+  .dom-check{display:flex;align-items:flex-start;gap:8px;font-size:12px;color:#cbd5e1;cursor:pointer;line-height:1.4;padding:4px 0}
+  .dom-check input[type=checkbox]{accent-color:#c9a84c;width:14px;height:14px;margin-top:1px;flex-shrink:0;cursor:pointer}
+  .dom-check input[type=checkbox]:checked+span{color:#f1f5f9;font-weight:600}
+  .dom-hist-item{background:#1e293b;border:1px solid #334155;border-radius:10px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+  .dom-hist-head{display:flex;justify-content:space-between;align-items:center}
+  .dom-hist-date{font-size:13px;font-weight:700;color:#c9a84c}
+  .dom-hist-score{font-size:11px;color:#94a3b8}
+  .dom-hist-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+  .dom-hist-tag{font-size:10px;padding:2px 8px;border-radius:100px;background:#0f172a;border:1px solid #334155;color:#64748b}
+  .dom-hist-tag.ok{border-color:#22c55e55;color:#22c55e}
+  .dom-hist-nota{font-size:11px;color:#64748b;margin-top:2px;font-style:italic;border-top:1px solid #1e293b;padding-top:6px}
+  .dom-hist-del{background:none;border:none;color:#ef444466;cursor:pointer;font-size:14px;padding:0;line-height:1}
+  .dom-hist-del:hover{color:#ef4444}
+  .dom-score-bar{height:6px;border-radius:3px;background:#0f172a;margin-top:6px;overflow:hidden}
+  .dom-score-fill{height:100%;border-radius:3px;background:linear-gradient(90deg,#c9a84c,#22c55e);transition:width .4s}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-brand">📈 Plan de Futuros <span>TRACKER</span></div>
+  <div class="topbar-info">TopStep · Lucid · Tradeify &nbsp;|&nbsp; Sistema de Grupos + Suplentes</div>
+</div>
+
+<div class="wrap">
+
+  <!-- PAGE HEADER -->
+  <div class="page-header">
+    <div>
+      <div class="page-title">Control Maestro</div>
+      <div class="page-sub">Gestiona grupos, cuentas, operaciones y reglas del sistema.</div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-outline" onclick="exportData()">📤 Exportar datos</button>
+      <button class="btn btn-outline" onclick="importData()">📥 Importar datos</button>
+    </div>
+  </div>
+
+  <!-- TABS -->
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;flex-wrap:wrap;gap:10px">
+    <div class="tabs">
+      <button class="tab active" id="tab-dashboard" onclick="switchTab('dashboard')">Dashboard</button>
+      <button class="tab" id="tab-grupos" onclick="switchTab('grupos')">Grupos</button>
+      <button class="tab" id="tab-cuentas" onclick="switchTab('cuentas')">Cuentas</button>
+      <button class="tab" id="tab-operaciones" onclick="switchTab('operaciones')">Operaciones</button>
+      <button class="tab" id="tab-semanas" onclick="switchTab('semanas')">Semanas</button>
+      <button class="tab" id="tab-reglas" onclick="switchTab('reglas')">Reglas</button>
+      <button class="tab" id="tab-domingo" onclick="switchTab('domingo')">📋 Domingo</button>
+      <button class="tab" id="tab-calendario" onclick="switchTab('calendario')">📅 Calendario</button>
+    </div>
+  </div>
+
+  <!-- ═══ DASHBOARD ═══ -->
+  <div id="view-dashboard">
+    <div id="pausa-banner" class="pausa-banner pausa-ok">✅ OPERAR NORMAL — Ningún grupo ha superado el umbral de pausa del -5%</div>
+    <div class="kpi-grid" id="kpi-grid"></div>
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">P&L Semanal por Grupo</div>
+        <div class="card-sub">MAESTRA → GRUPO 1 (1:1) · GRUPO 2 (0.5:1) · SUPLENTES</div>
+        <div class="chart-wrap"><canvas id="chart-weekly"></canvas></div>
+      </div>
+      <div class="card" style="overflow:hidden">
+        <div class="card-title">Resumen de Grupos</div>
+        <div class="card-sub">Estado actual de cada grupo activo</div>
+        <div id="ranking-list" style="max-height:240px;overflow-y:auto"></div>
+      </div>
+    </div>
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">Distribución de cuentas</div>
+        <div class="card-sub">Por estado actual</div>
+        <div class="chart-wrap"><canvas id="chart-estados"></canvas></div>
+      </div>
+      <div class="card">
+        <div class="card-title">P&L acumulado por cuenta</div>
+        <div class="card-sub">Top cuentas por resultado</div>
+        <div class="chart-wrap"><canvas id="chart-pnl"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ GRUPOS ═══ -->
+  <div id="view-grupos" style="display:none">
+    <div class="firm-pills" id="group-pills"></div>
+    <div id="group-active-card"></div>
+    <div class="card" style="margin-bottom:16px">
+      <div class="controls">
+        <div>
+          <div style="font-weight:700;font-size:15px">Grupos</div>
+          <div style="font-size:12px;color:#94a3b8">Máximo 2 grupos activos simultáneos.</div>
+        </div>
+        <button class="btn btn-green" onclick="openModal('grupo')">＋ Nuevo grupo</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>GRUPO</th><th>EMPRESA</th><th>CUENTAS ACT.</th><th>SUPLENTE</th>
+              <th>CUENTAS VERDES</th><th>CUENTAS ROJAS</th><th>P&L SEMANA</th><th>P&L TOTAL</th>
+              <th>% DRAWDOWN</th><th>ESTADO</th><th>CHALLENGE</th><th>PAUSA?</th><th>ACCIONES</th>
+            </tr>
+          </thead>
+          <tbody id="tbl-grupos"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ CUENTAS ═══ -->
+  <div id="view-cuentas" style="display:none">
+    <div class="card" style="margin-bottom:16px">
+      <div class="controls">
+        <div>
+          <div style="font-weight:700;font-size:15px">Cuentas</div>
+          <div style="font-size:12px;color:#94a3b8">Registro individual de todas las cuentas fondeadas, challenges y suplentes.</div>
+        </div>
+        <div class="controls-right">
+          <button class="btn btn-red" id="btn-delete-cuentas" onclick="deleteSelectedCuentas()" style="display:none">🗑 Eliminar selección</button>
+          <button class="btn btn-green" onclick="openModal('cuenta')">＋ Nueva cuenta</button>
+        </div>
+      </div>
+      <div class="controls-left" style="margin-bottom:14px">
+        <select id="filter-grupo-cuentas" onchange="renderCuentas()">
+          <option value="">Todos los grupos</option>
+          <option value="MAESTRA">MAESTRA</option>
+          <option value="GRUPO 1">GRUPO 1</option>
+          <option value="GRUPO 2">GRUPO 2</option>
+          <option value="SUPLENTES">SUPLENTES</option> onchange="renderCuentas()">
+          <option value="">Todas las empresas</option>
+          <option value="TopStep">TopStep</option>
+          <option value="Lucid">Lucid</option>
+          <option value="Tradeify">Tradeify</option>
+        </select>
+        <select id="filter-tipo-cuentas" onchange="renderCuentas()">
+          <option value="">Todos los tipos</option>
+          <option value="Fondeada">Fondeada</option>
+          <option value="Challenge">Challenge</option>
+          <option value="Suplente">Suplente</option>
+        </select>
+        <select id="filter-estado-cuentas" onchange="renderCuentas()">
+          <option value="">Todos los estados</option>
+          <option value="ACTIVA">Activa</option>
+          <option value="STANDBY">Standby</option>
+          <option value="EXAM">Exam</option>
+          <option value="PENDIENTE">Pendiente</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th><input type="checkbox" id="chk-all-cuentas" onchange="toggleAllCuentas(this)"/></th>
+              <th>ID</th><th>GRUPO</th><th>EMPRESA</th><th>TIPO</th><th>ESTADO</th>
+              <th>BALANCE INI.</th><th>P&L ACTUAL</th><th>% P&L</th><th>TP OBJ</th><th>SL LÍM</th>
+              <th>FECHA INICIO</th><th>NOTAS</th><th>ACCIONES</th>
+            </tr>
+          </thead>
+          <tbody id="tbl-cuentas"></tbody>
+        </table>
+      </div>
+      <div class="pagination">
+        <span id="pag-cuentas-info"></span>
+        <div class="pag-btns">
+          <button class="btn btn-outline" onclick="changePageCuentas(-1)" id="btn-prev-cuentas">Anterior</button>
+          <button class="btn btn-outline" onclick="changePageCuentas(1)" id="btn-next-cuentas">Siguiente</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ OPERACIONES ═══ -->
+  <div id="view-operaciones" style="display:none">
+    <div class="card" style="margin-bottom:16px">
+      <div class="controls">
+        <div>
+          <div style="font-weight:700;font-size:15px">Operaciones</div>
+          <div style="font-size:12px;color:#94a3b8">Historial completo de trades por cuenta.</div>
+        </div>
+        <div class="controls-right">
+          <button class="btn btn-red" id="btn-delete-ops" onclick="deleteSelectedOps()" style="display:none">🗑 Eliminar selección</button>
+          <button class="btn btn-green" onclick="openModal('operacion')">＋ Nueva operación</button>
+        </div>
+      </div>
+      <div class="controls-left" style="margin-bottom:14px">
+        <select id="filter-grupo-ops" onchange="renderOperaciones()">
+          <option value="">Todos los grupos</option>
+          <option value="MAESTRA">MAESTRA</option>
+          <option value="GRUPO 1">GRUPO 1</option>
+          <option value="GRUPO 2">GRUPO 2</option>
+          <option value="SUPLENTES">SUPLENTES</option>
+        </select>
+        <select id="filter-cuenta-ops" onchange="renderOperaciones()"><option value="">Todas las cuentas</option></select>
+        <select id="filter-resultado-ops" onchange="renderOperaciones()">
+          <option value="">Todos los resultados</option>
+          <option value="TP">TP</option><option value="SL">SL</option>
+          <option value="BE">BE</option><option value="Manual">Manual</option>
+        </select>
+        <input type="text" id="filter-search-ops" placeholder="🔍 Buscar..." oninput="renderOperaciones()" style="min-width:140px"/>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th><input type="checkbox" id="chk-all-ops" onchange="toggleAllOps(this)"/></th>
+              <th>#</th><th>FECHA</th><th>CUENTA</th><th>GRUPO</th><th>INSTR.</th>
+              <th>DIR.</th><th>ENTRADA</th><th>SALIDA</th><th>CONTR.</th>
+              <th>P&L ($)</th><th>RESULTADO</th><th>DUR. (min)</th><th>SETUP</th><th>NOTAS</th><th>ACCIONES</th>
+            </tr>
+          </thead>
+          <tbody id="tbl-ops"></tbody>
+        </table>
+      </div>
+      <div class="pagination">
+        <span id="pag-ops-info"></span>
+        <div class="pag-btns">
+          <button class="btn btn-outline" onclick="changePageOps(-1)" id="btn-prev-ops">Anterior</button>
+          <button class="btn btn-outline" onclick="changePageOps(1)" id="btn-next-ops">Siguiente</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ SEMANAS ═══ -->
+  <div id="view-semanas" style="display:none">
+    <div class="card" style="margin-bottom:16px">
+      <div class="controls">
+        <div>
+          <div style="font-weight:700;font-size:15px">Seguimiento Semanal</div>
+          <div style="font-size:12px;color:#94a3b8">P&L y estado por grupo cada semana.</div>
+        </div>
+        <button class="btn btn-green" onclick="openModal('semana')">＋ Nueva semana</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>SEMANA</th><th>FECHA INICIO</th><th>GRUPO</th><th>P&L SEMANA ($)</th>
+              <th>% CAPITAL</th><th>CTAS VERDES</th><th>CTAS ROJAS</th>
+              <th>MEJOR CUENTA</th><th>PEOR CUENTA</th><th># OPS</th>
+              <th>WIN RATE</th><th>PAUSA?</th><th>CHALLENGES</th><th>NOTAS</th><th>ACCIONES</th>
+            </tr>
+          </thead>
+          <tbody id="tbl-semanas"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ REGLAS ═══ -->
+  <div id="view-reglas" style="display:none">
+    <div class="card" style="margin-bottom:16px">
+      <div class="card-title" style="margin-bottom:3px">📜 Reglas del Sistema</div>
+      <div class="card-sub" style="margin-bottom:18px">Guía de referencia rápida para operar el plan.</div>
+      <div id="reglas-content"></div>
+    </div>
+  </div>
+
+
+  <!-- ═══ REVISIÓN DOMINICAL ═══ -->
+  <div id="view-domingo" style="display:none">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:18px;flex-wrap:wrap;gap:10px">
+      <div>
+        <div style="font-size:20px;font-weight:700;color:#f1f5f9">📋 Revisión Dominical</div>
+        <div style="font-size:12px;color:#94a3b8;margin-top:2px">Cada domingo, 15 min con la cabeza fría. Toma tus decisiones antes de que abra el mercado.</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <input type="date" id="dom-fecha" style="background:#1e293b;border:1px solid #334155;color:#f1f5f9;padding:7px 10px;border-radius:8px;font-size:13px"/>
+        <button class="btn btn-green" onclick="saveDomingo()">💾 Guardar revisión</button>
+        <button class="btn btn-outline" onclick="newDomingo()">＋ Nueva</button>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+
+      <!-- CHECKLIST NOCTURNO -->
+      <div class="card">
+        <div class="card-title">🌙 Checklist Nocturno (diario)</div>
+        <div class="card-sub">Revisa esto cada noche antes de cerrar</div>
+        <div id="dom-nightly" style="margin-top:12px;display:flex;flex-direction:column;gap:8px">
+          <label class="dom-check"><input type="checkbox" id="dn-1"/> <span>Ninguna cuenta tocó el drawdown límite hoy</span></label>
+          <label class="dom-check"><input type="checkbox" id="dn-2"/> <span>Ningún examen se quemó hoy</span></label>
+          <label class="dom-check"><input type="checkbox" id="dn-3"/> <span>MAESTRA cerró en positivo o breakeven</span></label>
+          <label class="dom-check"><input type="checkbox" id="dn-4"/> <span>Los lotes copiados fueron correctos (G1: 1:1 / G2: 0.5:1)</span></label>
+          <label class="dom-check"><input type="checkbox" id="dn-5"/> <span>No hubo noticias de alto impacto sin gestionar</span></label>
+        </div>
+      </div>
+
+      <!-- CHECKLIST DOMINICAL -->
+      <div class="card">
+        <div class="card-title">☀️ Checklist Dominical (semanal)</div>
+        <div class="card-sub">Cada domingo antes de que abra el mercado</div>
+        <div id="dom-weekly" style="margin-top:12px;display:flex;flex-direction:column;gap:8px">
+          <label class="dom-check"><input type="checkbox" id="dw-1"/> <span>Revisé P&L de GRUPO 1 y GRUPO 2</span></label>
+          <label class="dom-check"><input type="checkbox" id="dw-2"/> <span>GRUPO 2 lejos del drawdown (sin ajuste de lotes)</span></label>
+          <label class="dom-check"><input type="checkbox" id="dw-3"/> <span>Revisé el estado de los 4 exámenes activos</span></label>
+          <label class="dom-check"><input type="checkbox" id="dw-4"/> <span>Algún examen casi pasado → preparé movimiento a G1</span></label>
+          <label class="dom-check"><input type="checkbox" id="dw-5"/> <span>Anoté la semana en el tracker</span></label>
+          <label class="dom-check"><input type="checkbox" id="dw-6"/> <span>Revisé si hay suplentes que activar</span></label>
+          <label class="dom-check"><input type="checkbox" id="dw-7"/> <span>Decidí el plan de la próxima semana</span></label>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+
+      <!-- DECISIONES ESTRATÉGICAS -->
+      <div class="card">
+        <div class="card-title">🎯 Decisiones estratégicas</div>
+        <div class="card-sub">Marca lo que decides esta semana</div>
+        <div style="margin-top:12px;display:flex;flex-direction:column;gap:8px">
+          <label class="dom-check"><input type="checkbox" id="dd-1"/> <span>Mantener lotes G2 al 0.5:1 (sin cambios)</span></label>
+          <label class="dom-check"><input type="checkbox" id="dd-2"/> <span>Reducir G2 a 0.25:1 (drawdown elevado)</span></label>
+          <label class="dom-check"><input type="checkbox" id="dd-3"/> <span>Mover examen pasado → GRUPO 1</span></label>
+          <label class="dom-check"><input type="checkbox" id="dd-4"/> <span>Activar suplente (cuenta quemada esta semana)</span></label>
+          <label class="dom-check"><input type="checkbox" id="dd-5"/> <span>Comprar nuevo examen Lucid o Tradeify</span></label>
+          <label class="dom-check"><input type="checkbox" id="dd-6"/> <span>Pausar GRUPO 2 esta semana (racha negativa)</span></label>
+          <label class="dom-check"><input type="checkbox" id="dd-7"/> <span>Aumentar lotes G1 (racha positiva confirmada)</span></label>
+        </div>
+      </div>
+
+      <!-- REVISIÓN MENSUAL -->
+      <div class="card">
+        <div class="card-title">📅 Checklist Mensual</div>
+        <div class="card-sub">Primer domingo de cada mes</div>
+        <div style="margin-top:12px;display:flex;flex-direction:column;gap:8px">
+          <label class="dom-check"><input type="checkbox" id="dm-1"/> <span>Revisé exámenes pasados y los reasigné</span></label>
+          <label class="dom-check"><input type="checkbox" id="dm-2"/> <span>Comparé rendimiento G1 vs G2 este mes</span></label>
+          <label class="dom-check"><input type="checkbox" id="dm-3"/> <span>Evalué si comprar más exámenes</span></label>
+          <label class="dom-check"><input type="checkbox" id="dm-4"/> <span>Calculé retiros disponibles en fondeadas</span></label>
+          <label class="dom-check"><input type="checkbox" id="dm-5"/> <span>Ajusté el plan del próximo mes</span></label>
+        </div>
+      </div>
+    </div>
+
+    <!-- NOTAS + ESTADO GRUPOS -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px">
+      <div class="card">
+        <div class="card-title">📊 Estado de grupos esta semana</div>
+        <div style="margin-top:12px;display:flex;flex-direction:column;gap:10px">
+          <div style="display:flex;gap:10px;align-items:center">
+            <span style="font-size:11px;color:#94a3b8;min-width:80px">👑 MAESTRA</span>
+            <select id="dom-estado-master" style="flex:1;background:#1e293b;border:1px solid #334155;color:#f1f5f9;padding:5px 8px;border-radius:6px;font-size:12px">
+              <option value="✅ Verde">✅ Verde</option>
+              <option value="⚠️ Precaución">⚠️ Precaución</option>
+              <option value="🔴 Pausa">🔴 Pausa</option>
+            </select>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center">
+            <span style="font-size:11px;color:#94a3b8;min-width:80px">GRUPO 1</span>
+            <select id="dom-estado-g1" style="flex:1;background:#1e293b;border:1px solid #334155;color:#f1f5f9;padding:5px 8px;border-radius:6px;font-size:12px">
+              <option value="✅ Verde">✅ Verde</option>
+              <option value="⚠️ Precaución">⚠️ Precaución</option>
+              <option value="🔴 Pausa">🔴 Pausa</option>
+            </select>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center">
+            <span style="font-size:11px;color:#94a3b8;min-width:80px">GRUPO 2</span>
+            <select id="dom-estado-g2" style="flex:1;background:#1e293b;border:1px solid #334155;color:#f1f5f9;padding:5px 8px;border-radius:6px;font-size:12px">
+              <option value="✅ Verde">✅ Verde</option>
+              <option value="⚠️ Precaución">⚠️ Precaución</option>
+              <option value="🔴 Pausa">🔴 Pausa</option>
+            </select>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center">
+            <span style="font-size:11px;color:#94a3b8;min-width:80px">SUPLENTES</span>
+            <select id="dom-estado-supl" style="flex:1;background:#1e293b;border:1px solid #334155;color:#f1f5f9;padding:5px 8px;border-radius:6px;font-size:12px">
+              <option value="⚪ Sin activar">⚪ Sin activar</option>
+              <option value="🟡 1 activado">🟡 1 activado</option>
+              <option value="🟠 2 activados">🟠 2 activados</option>
+              <option value="🔴 Todos activos">🔴 Todos activos</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">✏️ Notas de la semana</div>
+        <textarea id="dom-notas" placeholder="¿Qué pasó esta semana? ¿Qué decides para la próxima? ¿Alguna cuenta a vigilar?..." style="width:100%;height:130px;background:#0f172a;border:1px solid #334155;color:#f1f5f9;padding:10px;border-radius:8px;font-size:12px;resize:none;margin-top:12px;font-family:inherit;line-height:1.5"></textarea>
+      </div>
+    </div>
+
+    <!-- HISTORIAL -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <div class="card-title" style="margin:0">🗂 Historial de revisiones</div>
+        <span id="dom-count" style="font-size:12px;color:#94a3b8"></span>
+      </div>
+      <div id="dom-historial" style="display:flex;flex-direction:column;gap:8px"></div>
+    </div>
+  </div>
+  <div id="view-calendario" style="display:none">
+    <div class="card" style="margin-bottom:16px">
+      <div class="cal-header">
+        <div class="cal-nav">
+          <button class="cal-nav-btn" onclick="calPrev()">‹ Anterior</button>
+          <div class="cal-month-label" id="cal-month-label">Cargando...</div>
+          <button class="cal-nav-btn" onclick="calNext()">Siguiente ›</button>
+        </div>
+        <div class="cal-filters">
+          <div class="cal-toggle">
+            <button class="cal-toggle-btn active" id="cal-mode-money" onclick="setCalMode('money')">$ Dinero</button>
+            <button class="cal-toggle-btn" id="cal-mode-pct" onclick="setCalMode('pct')">% Porcentaje</button>
+          </div>
+          <select id="cal-filter-grupo" onchange="renderCalendario()" style="font-size:12px">
+            <option value="">Todos los grupos</option>
+            <option value="MAESTRA">MAESTRA</option>
+            <option value="GRUPO 1">GRUPO 1</option>
+            <option value="GRUPO 2">GRUPO 2</option>
+            <option value="SUPLENTES">SUPLENTES</option>
+          </select>
+          <select id="cal-filter-cuenta" onchange="renderCalendario()" style="font-size:12px">
+            <option value="">Todas las cuentas</option>
+          </select>
+          <button class="cal-nav-btn" onclick="toggleYearView()" id="btn-year-view">Vista Anual</button>
+        </div>
+      </div>
+      <div class="cal-kpis" id="cal-kpis"></div>
+      <div id="cal-month-view">
+        <div class="cal-grid-wrap">
+          <table class="cal-grid">
+            <thead>
+              <tr>
+                <th>DOM</th><th>LUN</th><th>MAR</th><th>MIE</th>
+                <th>JUE</th><th>VIE</th><th>SAB</th>
+                <th class="th-week">SEMANA</th>
+              </tr>
+            </thead>
+            <tbody id="cal-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+      <div id="cal-year-view" style="display:none">
+        <div class="year-view-grid" id="year-grid"></div>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /wrap -->
+
+<!-- ═══ MODAL GRUPO ═══ -->
+<div class="modal-overlay" id="modal-grupo" style="display:none" onclick="overlayClose(event,'modal-grupo')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-grupo-title">Nuevo grupo</div>
+      <button class="modal-close" onclick="closeModalById('modal-grupo')">×</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group"><label>Nombre del grupo *</label><input type="text" id="g-nombre" placeholder="Ej: GRUPO 1"/></div>
+      <div class="form-group"><label>Empresa principal *</label>
+        <select id="g-empresa"><option>TopStep</option><option>Lucid</option><option>Tradeify</option><option>Otra</option></select>
+      </div>
+      <div class="form-group"><label>Cuentas activas</label><input type="number" id="g-cuentas" value="4" min="1"/></div>
+      <div class="form-group"><label>ID Suplente</label><input type="text" id="g-suplente" placeholder="Ej: TS-5"/></div>
+      <div class="form-group"><label>Challenge activo</label><input type="text" id="g-challenge" placeholder="Ej: Lucid-C1"/></div>
+      <div class="form-group"><label>Empresa challenge</label>
+        <select id="g-empresa-chall"><option value="">—</option><option>Lucid</option><option>Tradeify</option><option>TopStep</option></select>
+      </div>
+      <div class="form-group"><label>Estado</label>
+        <select id="g-estado"><option>🔄 ACTIVO</option><option>⚪ ARMANDO</option><option>⚠️ PAUSADO</option><option>🔴 INACTIVO</option></select>
+      </div>
+      <div class="form-group"><label>Pausa activa</label>
+        <select id="g-pausa"><option value="NO">NO</option><option value="SÍ">SÍ</option></select>
+      </div>
+      <div class="form-group form-full"><label>Notas</label><textarea id="g-notas" rows="2" placeholder="Opcional..."></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModalById('modal-grupo')">Cancelar</button>
+      <button class="btn btn-green" onclick="saveGrupo()" id="btn-save-grupo">Añadir grupo</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MODAL CUENTA ═══ -->
+<div class="modal-overlay" id="modal-cuenta" style="display:none" onclick="overlayClose(event,'modal-cuenta')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-cuenta-title">Nueva cuenta</div>
+      <button class="modal-close" onclick="closeModalById('modal-cuenta')">×</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group"><label>ID Cuenta *</label><input type="text" id="c-id" placeholder="Ej: TS-1"/></div>
+      <div class="form-group"><label>Grupo *</label>
+        <select id="c-grupo"><option>MAESTRA</option><option>GRUPO 1</option><option>GRUPO 2</option><option>SUPLENTES</option></select>
+      </div>
+      <div class="form-group"><label>Empresa *</label>
+        <select id="c-empresa"><option>TopStep</option><option>Lucid</option><option>Tradeify</option></select>
+      </div>
+      <div class="form-group"><label>Tipo *</label>
+        <select id="c-tipo"><option>Fondeada</option><option>Challenge</option><option>Suplente</option></select>
+      </div>
+      <div class="form-group"><label>Estado</label>
+        <select id="c-estado">
+          <option value="ACTIVA">🟢 ACTIVA</option>
+          <option value="STANDBY">⚪ STANDBY</option>
+          <option value="EXAM">🟡 EXAM</option>
+          <option value="PENDIENTE">⚪ PENDIENTE</option>
+          <option value="PERDIDA">🔴 PERDIDA</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Balance inicial ($)</label><input type="number" id="c-balance" value="50000" min="0"/></div>
+      <div class="form-group"><label>P&L actual ($)</label><input type="number" id="c-pnl" value="0" step="0.01"/></div>
+      <div class="form-group"><label>TP Objetivo ($)</label><input type="number" id="c-tp" placeholder="1500"/></div>
+      <div class="form-group"><label>SL Límite ($)</label><input type="number" id="c-sl" placeholder="-1000"/></div>
+      <div class="form-group"><label>Fecha inicio</label><input type="date" id="c-fecha"/></div>
+      <div class="form-group"><label>Suplente de</label><input type="text" id="c-suplente-de" placeholder="Ej: TS-?"/></div>
+      <div class="form-group form-full"><label>Notas</label><textarea id="c-notas" rows="2" placeholder="Opcional..."></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModalById('modal-cuenta')">Cancelar</button>
+      <button class="btn btn-green" onclick="saveCuenta()" id="btn-save-cuenta">Añadir cuenta</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MODAL OPERACION ═══ -->
+<div class="modal-overlay" id="modal-operacion" style="display:none" onclick="overlayClose(event,'modal-operacion')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-op-title">Nueva operación</div>
+      <button class="modal-close" onclick="closeModalById('modal-operacion')">×</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group"><label>Fecha *</label><input type="date" id="op-fecha"/></div>
+      <div class="form-group"><label>Cuenta ID *</label>
+        <select id="op-cuenta"></select>
+      </div>
+      <div class="form-group"><label>Grupo</label>
+        <select id="op-grupo"><option>MAESTRA</option><option>GRUPO 1</option><option>GRUPO 2</option><option>SUPLENTES</option></select>
+      </div>
+      <div class="form-group"><label>Instrumento *</label>
+        <select id="op-instrumento">
+          <option>MGC</option><option>GC</option><option>MES</option><option>ES</option>
+          <option>MNQ</option><option>NQ</option><option>MYM</option><option>YM</option>
+          <option>M6E</option><option>6E</option><option>Otro</option>
+        </select>
+      </div>
+      <div class="form-group"><label>Dirección</label>
+        <select id="op-dir"><option value="L">L (Long)</option><option value="S">S (Short)</option></select>
+      </div>
+      <div class="form-group"><label>Contratos</label><input type="number" id="op-contratos" value="1" min="1"/></div>
+      <div class="form-group"><label>Entrada</label><input type="number" id="op-entrada" step="0.01" placeholder="0.00"/></div>
+      <div class="form-group"><label>Salida</label><input type="number" id="op-salida" step="0.01" placeholder="0.00"/></div>
+      <div class="form-group"><label>P&L ($) *</label><input type="number" id="op-pnl" step="0.01" placeholder="0.00"/></div>
+      <div class="form-group"><label>Resultado</label>
+        <select id="op-resultado"><option>TP</option><option>SL</option><option>BE</option><option>Manual</option></select>
+      </div>
+      <div class="form-group"><label>Duración (min)</label><input type="number" id="op-duracion" placeholder="0" min="0"/></div>
+      <div class="form-group"><label>Setup</label><input type="text" id="op-setup" placeholder="Ej: BOS + FVG"/></div>
+      <div class="form-group form-full"><label>Notas</label><textarea id="op-notas" rows="2" placeholder="Opcional..."></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModalById('modal-operacion')">Cancelar</button>
+      <button class="btn btn-green" onclick="saveOperacion()" id="btn-save-op">Añadir operación</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ MODAL SEMANA ═══ -->
+<div class="modal-overlay" id="modal-semana" style="display:none" onclick="overlayClose(event,'modal-semana')">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-header">
+      <div class="modal-title" id="modal-sem-title">Nueva semana</div>
+      <button class="modal-close" onclick="closeModalById('modal-semana')">×</button>
+    </div>
+    <div class="form-grid">
+      <div class="form-group"><label>Semana *</label><input type="text" id="sem-id" placeholder="Ej: S3"/></div>
+      <div class="form-group"><label>Fecha inicio *</label><input type="date" id="sem-fecha"/></div>
+      <div class="form-group"><label>Grupo *</label>
+        <select id="sem-grupo"><option>MAESTRA</option><option>GRUPO 1</option><option>GRUPO 2</option><option>SUPLENTES</option></select>
+      </div>
+      <div class="form-group"><label>P&L Semana ($)</label><input type="number" id="sem-pnl" step="0.01" placeholder="0"/></div>
+      <div class="form-group"><label>Cuentas verdes</label><input type="number" id="sem-verdes" value="0" min="0"/></div>
+      <div class="form-group"><label>Cuentas rojas</label><input type="number" id="sem-rojas" value="0" min="0"/></div>
+      <div class="form-group"><label>Mejor cuenta</label><input type="text" id="sem-mejor" placeholder="Ej: TS-1"/></div>
+      <div class="form-group"><label>Peor cuenta</label><input type="text" id="sem-peor" placeholder="Ej: TS-2"/></div>
+      <div class="form-group"><label># Operaciones</label><input type="number" id="sem-ops" value="0" min="0"/></div>
+      <div class="form-group"><label>Win Rate (%)</label><input type="number" id="sem-wr" step="0.1" placeholder="0.0" min="0" max="100"/></div>
+      <div class="form-group"><label>¿Pausa activada?</label>
+        <select id="sem-pausa"><option value="NO">NO</option><option value="SÍ">SÍ</option></select>
+      </div>
+      <div class="form-group"><label>Challenges en curso</label><input type="text" id="sem-challenges" placeholder="Ej: L-C1"/></div>
+      <div class="form-group form-full"><label>Notas</label><textarea id="sem-notas" rows="2" placeholder="Opcional..."></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-outline" onclick="closeModalById('modal-semana')">Cancelar</button>
+      <button class="btn btn-green" onclick="saveSemana()" id="btn-save-sem">Añadir semana</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ─── State ───────────────────────────────────────────────────────────────────
+const MONTHS = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+let currentTab = 'dashboard';
+let activeGroup = null;
+let pageCuentas = 1, pageOps = 1;
+const PER_PAGE = 8;
+let editingId = { grupo:null, cuenta:null, operacion:null, semana:null };
+let chartWeekly=null, chartEstados=null, chartPnl=null;
+
+// ─── Initial data ─────────────────────────────────────────────────────────────
+const defaultData = {
+  grupos: [
+    {id:'g0',nombre:'MAESTRA',empresa:'TopStep',cuentasActivas:1,suplente:'—',cuentasVerdes:0,cuentasRojas:0,plSemana:0,plTotal:0,drawdown:0,estado:'👑 MAESTRA',challenge:'',empresaChall:'',fechaInicio:'2026-06-01',pausa:'NO',notas:'Practice 150K — genera señales para ambos grupos'},
+    {id:'g1',nombre:'GRUPO 1',empresa:'TopStep',cuentasActivas:3,suplente:'TS-5',cuentasVerdes:0,cuentasRojas:0,plSemana:0,plTotal:0,drawdown:0,estado:'🔄 ACTIVO',challenge:'',empresaChall:'',fechaInicio:'2026-06-01',pausa:'NO',notas:'Copia 1:1 desde MAESTRA — fondeadas puras'},
+    {id:'g2',nombre:'GRUPO 2',empresa:'Mixto',cuentasActivas:5,suplente:'TS-E1',cuentasVerdes:0,cuentasRojas:0,plSemana:0,plTotal:0,drawdown:0,estado:'🔄 ACTIVO',challenge:'L-C1,L-C2,T-C1,T-C2',empresaChall:'Lucid/Tradeify',fechaInicio:'2026-06-01',pausa:'NO',notas:'Copia 0.5:1 desde MAESTRA — fondeadas + exámenes'},
+    {id:'g3',nombre:'SUPLENTES',empresa:'TopStep',cuentasActivas:0,suplente:'—',cuentasVerdes:0,cuentasRojas:0,plSemana:0,plTotal:0,drawdown:0,estado:'⚪ RESERVA',challenge:'',empresaChall:'',fechaInicio:'',pausa:'NO',notas:'Reservas inactivas — activar cuando se queme una cuenta'},
+  ],
+  cuentas: [
+    // ── MAESTRA ──
+    {id:'TS-MASTER',grupo:'MAESTRA',empresa:'TopStep',tipo:'Practice',estado:'ACTIVA',balance:150000,pnl:0,tp:0,sl:0,fecha:'2026-06-01',supl:'',notas:'👑 CUENTA MAESTRA — Practice 150K sin drawdown real. Opera libre y copia a G1 (1:1) y G2 (0.5:1)'},
+
+    // ── GRUPO 1 — Fondeadas 1:1 ──
+    {id:'TS-1',grupo:'GRUPO 1',empresa:'TopStep',tipo:'Fondeada',estado:'ACTIVA',balance:50000,pnl:0,tp:1500,sl:-1000,fecha:'2026-06-01',supl:'TS-5',notas:'Copy 1:1 desde MAESTRA'},
+    {id:'TS-2',grupo:'GRUPO 1',empresa:'TopStep',tipo:'Fondeada',estado:'ACTIVA',balance:50000,pnl:0,tp:1500,sl:-1000,fecha:'2026-06-01',supl:'TS-5',notas:'Copy 1:1 desde MAESTRA'},
+    {id:'TS-3',grupo:'GRUPO 1',empresa:'TopStep',tipo:'Fondeada',estado:'ACTIVA',balance:50000,pnl:0,tp:1500,sl:-1000,fecha:'2026-06-01',supl:'TS-5',notas:'Copy 1:1 desde MAESTRA'},
+
+    // ── GRUPO 2 — Fondeadas + Exámenes 0.5:1 ──
+    {id:'TS-4',grupo:'GRUPO 2',empresa:'TopStep',tipo:'Fondeada',estado:'ACTIVA',balance:50000,pnl:0,tp:1500,sl:-1000,fecha:'2026-06-01',supl:'TS-E1',notas:'Copy 0.5:1 desde MAESTRA'},
+    {id:'TS-5',grupo:'GRUPO 2',empresa:'TopStep',tipo:'Fondeada',estado:'ACTIVA',balance:50000,pnl:0,tp:1500,sl:-1000,fecha:'2026-06-01',supl:'TS-E1',notas:'Copy 0.5:1 desde MAESTRA'},
+    {id:'L-C1',grupo:'GRUPO 2',empresa:'Lucid',tipo:'Challenge',estado:'EXAM',balance:25000,pnl:0,tp:1500,sl:-750,fecha:'2026-06-01',supl:'L-C3',notas:'Copy 0.5:1 desde MAESTRA — si pasa → entra a G1'},
+    {id:'L-C2',grupo:'GRUPO 2',empresa:'Lucid',tipo:'Challenge',estado:'EXAM',balance:25000,pnl:0,tp:1500,sl:-750,fecha:'2026-06-01',supl:'L-C3',notas:'Copy 0.5:1 desde MAESTRA — si pasa → entra a G1'},
+    {id:'T-C1',grupo:'GRUPO 2',empresa:'Tradeify',tipo:'Challenge',estado:'EXAM',balance:25000,pnl:0,tp:1500,sl:-750,fecha:'2026-06-01',supl:'TS-E1',notas:'Copy 0.5:1 desde MAESTRA — si pasa → entra a G1'},
+    {id:'T-C2',grupo:'GRUPO 2',empresa:'Tradeify',tipo:'Challenge',estado:'EXAM',balance:25000,pnl:0,tp:1500,sl:-750,fecha:'2026-06-01',supl:'TS-E1',notas:'Copy 0.5:1 desde MAESTRA — si pasa → entra a G1'},
+
+    // ── SUPLENTES — 3 cuentas inactivas ──
+    {id:'L-C3',grupo:'SUPLENTES',empresa:'Lucid',tipo:'Challenge',estado:'STANDBY',balance:25000,pnl:0,tp:1500,sl:-750,fecha:'2026-06-01',supl:'',notas:'Suplente de L-C1 o L-C2 si se queman'},
+    {id:'TS-E1',grupo:'SUPLENTES',empresa:'TopStep',tipo:'Challenge',estado:'EXAM',balance:50000,pnl:0,tp:1500,sl:-1000,fecha:'2026-06-01',supl:'',notas:'Examen en curso — cuando pase entra a G1 o G2'},
+    {id:'TS-E2',grupo:'SUPLENTES',empresa:'TopStep',tipo:'Challenge',estado:'EXAM',balance:50000,pnl:0,tp:1500,sl:-1000,fecha:'2026-06-01',supl:'',notas:'Examen en curso — reserva para G1 o G2'},
+  ],
+  operaciones: [],
+  semanas: [
+    {id:'sem1',semana:'S1',fecha:'2026-06-30',grupo:'GRUPO 1',plSemana:0,pctCapital:0,verdes:0,rojas:0,mejor:'',peor:'',ops:0,winRate:0,pausa:'NO',challenges:'',notas:''},
+    {id:'sem2',semana:'S1',fecha:'2026-06-30',grupo:'GRUPO 2',plSemana:0,pctCapital:0,verdes:0,rojas:0,mejor:'',peor:'',ops:0,winRate:0,pausa:'NO',challenges:'L-C1,L-C2,T-C1,T-C2',notas:''},
+  ]
+};
+
+// ─── Persistence ─────────────────────────────────────────────────────────────
+let db = { grupos:[], cuentas:[], operaciones:[], semanas:[] };
+
+function save(){try{localStorage.setItem('pft_data',JSON.stringify(db));}catch(e){}}
+function load(){
+  try{
+    const d=localStorage.getItem('pft_data');
+    if(d){db=JSON.parse(d);}else{db=JSON.parse(JSON.stringify(defaultData));}
+  }catch(e){db=JSON.parse(JSON.stringify(defaultData));}
+}
+
+// ─── Utils ───────────────────────────────────────────────────────────────────
+function uid(){return Math.random().toString(36).slice(2,9)+Date.now().toString(36)}
+function fmt(n){
+  if(n===undefined||n===null||n==='')return'—';
+  return new Intl.NumberFormat('es-ES',{style:'currency',currency:'USD',minimumFractionDigits:2}).format(n);
+}
+function fmtPct(n){if(n===undefined||n===null||n==='')return'—';return(n*100).toFixed(2)+'%'}
+function fmtDate(s){if(!s)return'—';const[y,m,dd]=s.split('-');if(!m)return s;return`${dd} ${MONTHS[+m-1]} ${y}`}
+function estadoBadge(e){
+  if(!e)return'';
+  const map={ACTIVA:'badge-green',STANDBY:'badge-gray',EXAM:'badge-yellow',PENDIENTE:'badge-gray',PERDIDA:'badge-red'};
+  const icons={ACTIVA:'🟢',STANDBY:'⚪',EXAM:'🟡',PENDIENTE:'⚪',PERDIDA:'🔴'};
+  return `<span class="badge ${map[e]||'badge-gray'}">${icons[e]||''} ${e}</span>`;
+}
+function resultBadge(r){
+  const map={TP:'badge-green',SL:'badge-red',BE:'badge-gray',Manual:'badge-blue'};
+  return `<span class="badge ${map[r]||'badge-gray'}">${r}</span>`;
+}
+
+// ─── Tab switching ─────────────────────────────────────────────────────────────
+function switchTab(t){
+  currentTab=t;
+  ['dashboard','grupos','cuentas','operaciones','semanas','reglas','domingo','calendario'].forEach(id=>{
+    const v=document.getElementById('view-'+id);
+    const tb=document.getElementById('tab-'+id);
+    if(v)v.style.display=t===id?'':'none';
+    if(tb)tb.classList.toggle('active',t===id);
+  });
+  renderAll();
+}
+
+// ─── Render all ──────────────────────────────────────────────────────────────
+function renderAll(){
+  renderKPIs();
+  renderPausaBanner();
+  renderCharts();
+  renderRanking();
+  renderGroupPills();
+  renderGroupCard();
+  renderGruposTable();
+  populateCuentaSelect();
+  renderCuentas();
+  renderOperaciones();
+  renderSemanas();
+  renderReglas();
+  renderDomingo();
+  populateCalCuentaSelect();
+  renderCalendario();
+}
+
+// ─── KPIs ─────────────────────────────────────────────────────────────────────
+function renderKPIs(){
+  const el=document.getElementById('kpi-grid');
+  if(!el)return;
+  const activasCuentas=db.cuentas.filter(c=>c.estado==='ACTIVA').length;
+  const totalPnl=db.cuentas.reduce((s,c)=>s+(c.pnl||0),0);
+  const totalBalance=db.cuentas.filter(c=>c.estado==='ACTIVA'||c.estado==='EXAM').reduce((s,c)=>s+(c.balance||0),0);
+  const totalOps=db.operaciones.length;
+  const wins=db.operaciones.filter(o=>o.resultado==='TP').length;
+  const wr=totalOps>0?(wins/totalOps*100).toFixed(1):0;
+  const pnlClass=totalPnl>=0?'green':'red';
+  el.innerHTML=`
+    <div class="kpi"><div class="kpi-label">P&L TOTAL SISTEMA <i>💰</i></div><div class="kpi-value ${pnlClass}">${fmt(totalPnl)}</div></div>
+    <div class="kpi"><div class="kpi-label">CAPITAL BAJO GESTIÓN <i>🏦</i></div><div class="kpi-value blue">${fmt(totalBalance)}</div></div>
+    <div class="kpi"><div class="kpi-label">CUENTAS ACTIVAS <i>✅</i></div><div class="kpi-value green">${activasCuentas}</div></div>
+    <div class="kpi"><div class="kpi-label">WIN RATE GLOBAL <i>🎯</i></div><div class="kpi-value ${wr>=50?'green':'red'}">${wr}%</div></div>
+  `;
+}
+
+// ─── Pausa banner ─────────────────────────────────────────────────────────────
+function renderPausaBanner(){
+  const el=document.getElementById('pausa-banner');
+  if(!el)return;
+  const pausaGrupo=db.grupos.find(g=>g.pausa==='SÍ');
+  if(pausaGrupo){
+    el.className='pausa-banner pausa-stop';
+    el.textContent=`⛔ PAUSA ACTIVA — ${pausaGrupo.nombre} tiene el copiador pausado. Revisar estrategia.`;
+  } else {
+    // Check -5% threshold
+    const warn=db.grupos.find(g=>{
+      const semg=db.semanas.filter(s=>s.grupo===g.nombre);
+      if(!semg.length)return false;
+      const last=semg[semg.length-1];
+      return last.pctCapital<=-0.03;
+    });
+    if(warn){
+      el.className='pausa-banner pausa-warn';
+      el.textContent=`⚠️ ALERTA — ${warn.nombre} se acerca al umbral de pausa (-5%). Revisar tamaño de posición.`;
+    } else {
+      el.className='pausa-banner pausa-ok';
+      el.textContent='✅ OPERAR NORMAL — Ningún grupo ha superado el umbral de pausa del -5%';
+    }
+  }
+}
+
+// ─── Charts ──────────────────────────────────────────────────────────────────
+function renderCharts(){
+  renderWeeklyChart();
+  renderEstadosChart();
+  renderPnlChart();
+}
+
+function renderWeeklyChart(){
+  const ctx=document.getElementById('chart-weekly');
+  if(!ctx)return;
+  const semanas=[...new Set(db.semanas.map(s=>s.semana))].sort();
+  const g1=semanas.map(s=>{const r=db.semanas.find(x=>x.semana===s&&x.grupo==='GRUPO 1');return r?r.plSemana:0;});
+  const g2=semanas.map(s=>{const r=db.semanas.find(x=>x.semana===s&&x.grupo==='GRUPO 2');return r?r.plSemana:0;});
+  if(chartWeekly)chartWeekly.destroy();
+  chartWeekly=new Chart(ctx,{
+    type:'bar',
+    data:{labels:semanas,datasets:[
+      {label:'GRUPO 1',data:g1,backgroundColor:'#22c55e',borderRadius:4},
+      {label:'GRUPO 2',data:g2,backgroundColor:'#3b82f6',borderRadius:4},
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{font:{size:11},boxWidth:12}}},scales:{x:{grid:{display:false}},y:{grid:{color:'#f1f5f9'},ticks:{callback:v=>'$'+(v>=1000?(v/1000).toFixed(0)+'k':v)}}}}
+  });
+}
+
+function renderEstadosChart(){
+  const ctx=document.getElementById('chart-estados');
+  if(!ctx)return;
+  const estados=['ACTIVA','STANDBY','EXAM','PENDIENTE','PERDIDA'];
+  const counts=estados.map(e=>db.cuentas.filter(c=>c.estado===e).length);
+  const colors=['#22c55e','#94a3b8','#eab308','#cbd5e1','#ef4444'];
+  if(chartEstados)chartEstados.destroy();
+  chartEstados=new Chart(ctx,{
+    type:'doughnut',
+    data:{labels:estados,datasets:[{data:counts,backgroundColor:colors,borderWidth:2,borderColor:'#fff'}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{position:'right',labels:{font:{size:11},boxWidth:12}}}}
+  });
+}
+
+function renderPnlChart(){
+  const ctx=document.getElementById('chart-pnl');
+  if(!ctx)return;
+  const sorted=[...db.cuentas].filter(c=>c.pnl!==0).sort((a,b)=>b.pnl-a.pnl).slice(0,8);
+  if(chartPnl)chartPnl.destroy();
+  if(!sorted.length)return;
+  chartPnl=new Chart(ctx,{
+    type:'bar',
+    data:{labels:sorted.map(c=>c.id),datasets:[{label:'P&L',data:sorted.map(c=>c.pnl),backgroundColor:sorted.map(c=>c.pnl>=0?'#22c55e':'#ef4444'),borderRadius:4}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{grid:{display:false}},y:{grid:{color:'#f1f5f9'},ticks:{callback:v=>'$'+(v>=1000?(v/1000).toFixed(0)+'k':v)}}}}
+  });
+}
+
+// ─── Ranking (dashboard) ──────────────────────────────────────────────────────
+function renderRanking(){
+  const el=document.getElementById('ranking-list');
+  if(!el)return;
+  const medals=['🥇','🥈'];
+  el.innerHTML=db.grupos.map((g,i)=>{
+    const cuentasG=db.cuentas.filter(c=>c.grupo===g.nombre);
+    const pnlTotal=cuentasG.reduce((s,c)=>s+(c.pnl||0),0);
+    const verdes=cuentasG.filter(c=>c.estado==='ACTIVA'&&(c.pnl||0)>0).length;
+    const rojas=cuentasG.filter(c=>(c.pnl||0)<0).length;
+    return`<div class="rank-row${activeGroup===g.nombre?' active-group':''}" onclick="setActiveGroup('${g.nombre}')">
+      <div>
+        <div class="rank-name">${medals[i]||'📊'} ${g.nombre} — ${g.empresa}</div>
+        <div class="rank-meta">
+          <span>Estado <b>${g.estado}</b></span>
+          <span>Cuentas <b>${g.cuentasActivas}</b></span>
+          <span>Verdes <b>${verdes}</b></span>
+          <span>Rojas <b>${rojas}</b></span>
+          <span>Challenge <b>${g.challenge||'—'}</b></span>
+        </div>
+      </div>
+      <span class="rank-profit ${pnlTotal>=0?'amount-pos':'amount-neg'}">${pnlTotal>=0?'+':''}${fmt(pnlTotal)}</span>
+    </div>`;
+  }).join('')||'<p class="empty">Sin grupos aún.</p>';
+}
+
+// ─── Group pills ──────────────────────────────────────────────────────────────
+function renderGroupPills(){
+  const el=document.getElementById('group-pills');
+  if(!el)return;
+  el.innerHTML=`<div class="pill${!activeGroup?' active-pill':''}" onclick="setActiveGroup(null)">Todos</div>`+
+    db.grupos.map(g=>`<div class="pill${activeGroup===g.nombre?' active-pill':''}" onclick="setActiveGroup('${g.nombre}')">${g.nombre}</div>`).join('');
+}
+
+function setActiveGroup(n){
+  activeGroup=n;
+  renderRanking();
+  renderGroupPills();
+  renderGroupCard();
+}
+
+function renderGroupCard(){
+  const el=document.getElementById('group-active-card');
+  if(!el)return;
+  if(!activeGroup){el.innerHTML='';return;}
+  const g=db.grupos.find(x=>x.nombre===activeGroup);
+  if(!g){el.innerHTML='';return;}
+  const cuentasG=db.cuentas.filter(c=>c.grupo===g.nombre);
+  const pnlTotal=cuentasG.reduce((s,c)=>s+(c.pnl||0),0);
+  const verdes=cuentasG.filter(c=>c.estado==='ACTIVA'&&(c.pnl||0)>0).length;
+  const rojas=cuentasG.filter(c=>(c.pnl||0)<0).length;
+  const capital=cuentasG.reduce((s,c)=>s+(c.balance||0),0);
+  el.innerHTML=`<div class="group-card">
+    <div class="group-label">Grupo activo</div>
+    <div class="group-name">${g.nombre} — ${g.empresa}</div>
+    <div class="group-stats">
+      <div class="group-stat"><label>P&L Total</label><span class="${pnlTotal>=0?'green':'red'}">${fmt(pnlTotal)}</span></div>
+      <div class="group-stat"><label>Capital</label><span>${fmt(capital)}</span></div>
+      <div class="group-stat"><label>Estado</label><span>${g.estado}</span></div>
+      <div class="group-stat"><label>Cuentas activas</label><span>${g.cuentasActivas}</span></div>
+      <div class="group-stat"><label>Suplente</label><span>${g.suplente||'—'}</span></div>
+      <div class="group-stat"><label>Cuentas verdes</label><span class="green">${verdes}</span></div>
+      <div class="group-stat"><label>Cuentas rojas</label><span class="red">${rojas}</span></div>
+      <div class="group-stat"><label>Challenge</label><span>${g.challenge||'—'}</span></div>
+      <div class="group-stat"><label>Pausa</label><span class="${g.pausa==='SÍ'?'red':'green'}">${g.pausa}</span></div>
+    </div>
+  </div>`;
+}
+
+// ─── Grupos table ─────────────────────────────────────────────────────────────
+function renderGruposTable(){
+  const el=document.getElementById('tbl-grupos');
+  if(!el)return;
+  el.innerHTML=db.grupos.map(g=>`<tr>
+    <td style="font-weight:700">${g.nombre}</td>
+    <td>${g.empresa}</td>
+    <td>${g.cuentasActivas}</td>
+    <td style="color:#64748b">${g.suplente||'—'}</td>
+    <td><span class="amount-pos">${g.cuentasVerdes||0}</span></td>
+    <td><span class="${(g.cuentasRojas||0)>0?'amount-neg':'amount-zero'}">${g.cuentasRojas||0}</span></td>
+    <td class="${(g.plSemana||0)>=0?'amount-pos':'amount-neg'}">${fmt(g.plSemana||0)}</td>
+    <td class="${(g.plTotal||0)>=0?'amount-pos':'amount-neg'}">${fmt(g.plTotal||0)}</td>
+    <td>${g.drawdown||0}%</td>
+    <td>${g.estado}</td>
+    <td style="color:#64748b">${g.challenge||'—'}</td>
+    <td><span class="badge ${g.pausa==='SÍ'?'badge-red':'badge-green'}">${g.pausa}</span></td>
+    <td><div class="actions-cell">
+      <button class="btn-icon" onclick="editGrupo('${g.id}')" title="Editar">✏️</button>
+      <button class="btn-icon" onclick="deleteGrupo('${g.id}')" title="Eliminar">🗑️</button>
+    </div></td>
+  </tr>`).join('')||'<tr><td colspan="13" class="empty">Sin grupos. Añade el primero →</td></tr>';
+}
+
+// ─── Cuentas table ────────────────────────────────────────────────────────────
+let filteredCuentas=[];
+function renderCuentas(){
+  const grupoF=document.getElementById('filter-grupo-cuentas')?.value||'';
+  const empresaF=document.getElementById('filter-empresa-cuentas')?.value||'';
+  const tipoF=document.getElementById('filter-tipo-cuentas')?.value||'';
+  const estadoF=document.getElementById('filter-estado-cuentas')?.value||'';
+  filteredCuentas=db.cuentas
+    .filter(c=>!grupoF||c.grupo===grupoF)
+    .filter(c=>!empresaF||c.empresa===empresaF)
+    .filter(c=>!tipoF||c.tipo===tipoF)
+    .filter(c=>!estadoF||c.estado===estadoF);
+  const total=filteredCuentas.length;
+  const totalPages=Math.max(1,Math.ceil(total/PER_PAGE));
+  if(pageCuentas>totalPages)pageCuentas=totalPages;
+  const start=(pageCuentas-1)*PER_PAGE;
+  const page=filteredCuentas.slice(start,start+PER_PAGE);
+  const el=document.getElementById('tbl-cuentas');
+  if(!el)return;
+  el.innerHTML=page.map(c=>{
+    const pct=c.balance?(c.pnl/c.balance*100).toFixed(2):0;
+    const barW=Math.min(100,Math.max(0,((c.pnl||0)/(c.tp||1500))*100));
+    return`<tr>
+      <td><input type="checkbox" class="chk-cuenta" data-id="${c.id}" onchange="updateDelBtnCuentas()"/></td>
+      <td style="font-weight:700">${c.id}</td>
+      <td style="color:#64748b">${c.grupo}</td>
+      <td>${c.empresa}</td>
+      <td><span class="badge badge-blue">${c.tipo}</span></td>
+      <td>${estadoBadge(c.estado)}</td>
+      <td>${fmt(c.balance)}</td>
+      <td class="${(c.pnl||0)>=0?'amount-pos':'amount-neg'}">${fmt(c.pnl||0)}</td>
+      <td class="${pct>=0?'amount-pos':'amount-neg'}">${pct}%</td>
+      <td class="amount-pos">${fmt(c.tp)}</td>
+      <td class="amount-neg">${fmt(c.sl)}</td>
+      <td>${fmtDate(c.fecha)}</td>
+      <td style="color:#94a3b8;max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${c.notas||'—'}</td>
+      <td><div class="actions-cell">
+        <button class="btn-icon" onclick="editCuenta('${c.id}')" title="Editar">✏️</button>
+        <button class="btn-icon" onclick="deleteCuenta('${c.id}')" title="Eliminar">🗑️</button>
+      </div></td>
+    </tr>`;
+  }).join('')||'<tr><td colspan="14" class="empty">Sin cuentas. Añade la primera →</td></tr>';
+  const info=document.getElementById('pag-cuentas-info');
+  if(info)info.textContent=`Página ${pageCuentas} de ${totalPages} · ${total} cuentas`;
+  const prev=document.getElementById('btn-prev-cuentas');
+  const next=document.getElementById('btn-next-cuentas');
+  if(prev)prev.disabled=pageCuentas<=1;
+  if(next)next.disabled=pageCuentas>=totalPages;
+  document.getElementById('chk-all-cuentas').checked=false;
+}
+function changePageCuentas(d){pageCuentas+=d;renderCuentas();}
+function toggleAllCuentas(c){document.querySelectorAll('.chk-cuenta').forEach(x=>x.checked=c.checked);updateDelBtnCuentas();}
+function updateDelBtnCuentas(){const a=document.querySelectorAll('.chk-cuenta:checked').length>0;document.getElementById('btn-delete-cuentas').style.display=a?'':'none';}
+function deleteSelectedCuentas(){const ids=[...document.querySelectorAll('.chk-cuenta:checked')].map(x=>x.dataset.id);db.cuentas=db.cuentas.filter(c=>!ids.includes(c.id));save();renderAll();}
+function deleteCuenta(id){if(!confirm('¿Eliminar esta cuenta?'))return;db.cuentas=db.cuentas.filter(c=>c.id!==id);save();renderAll();}
+
+// ─── Operaciones table ────────────────────────────────────────────────────────
+let filteredOps=[];
+function populateCuentaSelect(){
+  const el=document.getElementById('filter-cuenta-ops');
+  if(!el)return;
+  const cur=el.value;
+  el.innerHTML='<option value="">Todas las cuentas</option>'+db.cuentas.map(c=>`<option value="${c.id}">${c.id}</option>`).join('');
+  el.value=cur;
+  const sel=document.getElementById('op-cuenta');
+  if(!sel)return;
+  const cur2=sel.value;
+  sel.innerHTML=db.cuentas.map(c=>`<option value="${c.id}">${c.id} (${c.empresa})</option>`).join('');
+  sel.value=cur2;
+}
+function renderOperaciones(){
+  const grupoF=document.getElementById('filter-grupo-ops')?.value||'';
+  const cuentaF=document.getElementById('filter-cuenta-ops')?.value||'';
+  const resF=document.getElementById('filter-resultado-ops')?.value||'';
+  const search=(document.getElementById('filter-search-ops')?.value||'').toLowerCase();
+  filteredOps=db.operaciones
+    .filter(o=>!grupoF||o.grupo===grupoF)
+    .filter(o=>!cuentaF||o.cuentaId===cuentaF)
+    .filter(o=>!resF||o.resultado===resF)
+    .filter(o=>!search||o.cuentaId.toLowerCase().includes(search)||o.instrumento.toLowerCase().includes(search)||(o.setup||'').toLowerCase().includes(search))
+    .sort((a,b)=>b.fecha.localeCompare(a.fecha));
+  const total=filteredOps.length;
+  const totalPages=Math.max(1,Math.ceil(total/PER_PAGE));
+  if(pageOps>totalPages)pageOps=totalPages;
+  const start=(pageOps-1)*PER_PAGE;
+  const page=filteredOps.slice(start,start+PER_PAGE);
+  const el=document.getElementById('tbl-ops');
+  if(!el)return;
+  el.innerHTML=page.map((o,i)=>`<tr>
+    <td><input type="checkbox" class="chk-op" data-id="${o.id}" onchange="updateDelBtnOps()"/></td>
+    <td style="color:#94a3b8">${start+i+1}</td>
+    <td>${fmtDate(o.fecha)}</td>
+    <td style="font-weight:700">${o.cuentaId}</td>
+    <td style="color:#64748b">${o.grupo}</td>
+    <td style="font-weight:700">${o.instrumento}</td>
+    <td><span class="badge ${o.dir==='L'?'badge-green':'badge-red'}">${o.dir==='L'?'LONG':'SHORT'}</span></td>
+    <td>${o.entrada||'—'}</td>
+    <td>${o.salida||'—'}</td>
+    <td>${o.contratos}</td>
+    <td class="${(o.pnl||0)>=0?'amount-pos':'amount-neg'}">${(o.pnl||0)>=0?'+':''}${fmt(o.pnl||0)}</td>
+    <td>${resultBadge(o.resultado)}</td>
+    <td style="color:#94a3b8">${o.duracion||'—'}</td>
+    <td style="color:#94a3b8;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${o.setup||'—'}</td>
+    <td style="color:#94a3b8;max-width:90px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${o.notas||'—'}</td>
+    <td><div class="actions-cell">
+      <button class="btn-icon" onclick="editOperacion('${o.id}')" title="Editar">✏️</button>
+      <button class="btn-icon" onclick="deleteOp('${o.id}')" title="Eliminar">🗑️</button>
+    </div></td>
+  </tr>`).join('')||'<tr><td colspan="16" class="empty">Sin operaciones. Añade la primera →</td></tr>';
+  const info=document.getElementById('pag-ops-info');
+  if(info)info.textContent=`Página ${pageOps} de ${totalPages} · ${total} operaciones`;
+  const prev=document.getElementById('btn-prev-ops');
+  const next=document.getElementById('btn-next-ops');
+  if(prev)prev.disabled=pageOps<=1;
+  if(next)next.disabled=pageOps>=totalPages;
+  document.getElementById('chk-all-ops').checked=false;
+}
+function changePageOps(d){pageOps+=d;renderOperaciones();}
+function toggleAllOps(c){document.querySelectorAll('.chk-op').forEach(x=>x.checked=c.checked);updateDelBtnOps();}
+function updateDelBtnOps(){const a=document.querySelectorAll('.chk-op:checked').length>0;document.getElementById('btn-delete-ops').style.display=a?'':'none';}
+function deleteSelectedOps(){const ids=[...document.querySelectorAll('.chk-op:checked')].map(x=>x.dataset.id);db.operaciones=db.operaciones.filter(o=>!ids.includes(o.id));save();renderAll();}
+function deleteOp(id){if(!confirm('¿Eliminar esta operación?'))return;db.operaciones=db.operaciones.filter(o=>o.id!==id);save();renderAll();}
+
+// ─── Semanas table ────────────────────────────────────────────────────────────
+function renderSemanas(){
+  const el=document.getElementById('tbl-semanas');
+  if(!el)return;
+  const sorted=[...db.semanas].sort((a,b)=>a.semana.localeCompare(b.semana)||a.grupo.localeCompare(b.grupo));
+  el.innerHTML=sorted.map(s=>`<tr>
+    <td style="font-weight:700">${s.semana}</td>
+    <td>${fmtDate(s.fecha)}</td>
+    <td>${s.grupo}</td>
+    <td class="${(s.plSemana||0)>=0?'amount-pos':'amount-neg'}">${(s.plSemana||0)>=0?'+':''}${fmt(s.plSemana||0)}</td>
+    <td class="${(s.pctCapital||0)>=0?'amount-pos':'amount-neg'}">${((s.pctCapital||0)*100).toFixed(2)}%</td>
+    <td class="amount-pos">${s.verdes||0}</td>
+    <td class="${(s.rojas||0)>0?'amount-neg':'amount-zero'}">${s.rojas||0}</td>
+    <td style="color:#64748b">${s.mejor||'—'}</td>
+    <td style="color:#64748b">${s.peor||'—'}</td>
+    <td>${s.ops||0}</td>
+    <td>${s.winRate||0}%</td>
+    <td><span class="badge ${s.pausa==='SÍ'?'badge-red':'badge-green'}">${s.pausa}</span></td>
+    <td style="color:#64748b">${s.challenges||'—'}</td>
+    <td style="color:#94a3b8;max-width:100px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${s.notas||'—'}</td>
+    <td><div class="actions-cell">
+      <button class="btn-icon" onclick="editSemana('${s.id}')" title="Editar">✏️</button>
+      <button class="btn-icon" onclick="deleteSemana('${s.id}')" title="Eliminar">🗑️</button>
+    </div></td>
+  </tr>`).join('')||'<tr><td colspan="15" class="empty">Sin semanas registradas. →</td></tr>';
+}
+function deleteSemana(id){if(!confirm('¿Eliminar este registro?'))return;db.semanas=db.semanas.filter(s=>s.id!==id);save();renderAll();}
+
+// ─── Reglas ───────────────────────────────────────────────────────────────────
+function renderReglas(){
+  const el=document.getElementById('reglas-content');
+  if(!el)return;
+  const sections=[
+    {title:'Rotación de Cuentas',rules:[
+      {key:'TP Objetivo',val:'3% sobre balance inicial',note:'Cuando toca → sigue operando, priorizas esta cuenta'},
+      {key:'SL Límite Fondeada',val:'-2% sobre balance inicial',note:'Cuando toca → apartar, pasar a siguiente cuenta'},
+      {key:'SL Límite Challenge',val:'-1.5% sobre balance inicial',note:'Regla más estricta por el examen'},
+      {key:'Tiempo máximo sin tocar TP/SL',val:'5 días hábiles',note:'Rotar aunque no haya tocado ninguno'},
+      {key:'Prioridad diaria',val:'Cuenta más cerca del 3%',note:"La 'estrella' del día — mayor foco y size completo"},
+    ]},
+    {title:'Sistema Suplente',rules:[
+      {key:'Condición de activación',val:'Pérdida de 1 fondeada + ≥2 verdes',note:'No activar durante rachas malas generales'},
+      {key:'Máximo suplentes por grupo',val:'1 cuenta',note:'Siempre 1 de reserva'},
+      {key:'Reemplazar suplente',val:'Tan pronto se repone la fondeada perdida',note:''},
+    ]},
+    {title:'Regla de Pausa Grupal',rules:[
+      {key:'Umbral de pausa',val:'-5% del capital en 1 semana',note:'Pausar copiador 2-3 días hábiles'},
+      {key:'Qué se pausa',val:'Todas las cuentas copiadas del grupo',note:'Los challenges siguen en manual con size mínimo'},
+      {key:'Reactivación',val:'Tras 2-3 días + revisión de estrategia',note:''},
+    ]},
+    {title:'Challenges — Reglas Especiales',rules:[
+      {key:'Operación',val:'SIEMPRE manual, NUNCA en el copiador',note:''},
+      {key:'Size',val:'50% del size de fondeadas',note:'Menos riesgo hasta fondear'},
+      {key:'Integración al grupo',val:'Solo después de fondear',note:'Una vez fondeado entra como fondeada normal'},
+      {key:'Límite simultáneo',val:'1 por grupo activo',note:''},
+    ]},
+    {title:'Límites Globales',rules:[
+      {key:'Máximo grupos activos',val:'2 grupos',note:'Hasta validar el sistema completamente'},
+      {key:'Máximo cuentas TopStep',val:'5 (4 activas + 1 suplente)',note:'Límite de la plataforma'},
+      {key:'Empresas en uso',val:'TopStep · Lucid · Tradeify',note:'Diversificación de riesgo regulatorio'},
+      {key:'Revisión del plan',val:'Cada domingo',note:'Ajustar prioridades para la semana siguiente'},
+    ]},
+  ];
+  el.innerHTML=sections.map(s=>`
+    <div class="rules-section">
+      <div class="rules-section-title">${s.title}</div>
+      ${s.rules.map(r=>`<div class="rule-row">
+        <div class="rule-key">▸ ${r.key}</div>
+        <div class="rule-val">${r.val}</div>
+        <div class="rule-note">${r.note}</div>
+      </div>`).join('')}
+    </div>
+  `).join('');
+}
+
+// ─── Modal controls ───────────────────────────────────────────────────────────
+function openModal(type, id){
+  const today=new Date().toISOString().slice(0,10);
+  if(type==='grupo'){
+    editingId.grupo=id||null;
+    document.getElementById('modal-grupo-title').textContent=id?'Editar grupo':'Nuevo grupo';
+    document.getElementById('btn-save-grupo').textContent=id?'Guardar cambios':'Añadir grupo';
+    if(id){
+      const g=db.grupos.find(x=>x.id===id);
+      document.getElementById('g-nombre').value=g.nombre;
+      document.getElementById('g-empresa').value=g.empresa;
+      document.getElementById('g-cuentas').value=g.cuentasActivas;
+      document.getElementById('g-suplente').value=g.suplente||'';
+      document.getElementById('g-challenge').value=g.challenge||'';
+      document.getElementById('g-empresa-chall').value=g.empresaChall||'';
+      document.getElementById('g-estado').value=g.estado;
+      document.getElementById('g-pausa').value=g.pausa;
+      document.getElementById('g-notas').value=g.notas||'';
+    } else {
+      document.getElementById('g-nombre').value='';
+      document.getElementById('g-cuentas').value=4;
+      document.getElementById('g-suplente').value='';
+      document.getElementById('g-challenge').value='';
+      document.getElementById('g-notas').value='';
+    }
+    document.getElementById('modal-grupo').style.display='flex';
+  } else if(type==='cuenta'){
+    editingId.cuenta=id||null;
+    document.getElementById('modal-cuenta-title').textContent=id?'Editar cuenta':'Nueva cuenta';
+    document.getElementById('btn-save-cuenta').textContent=id?'Guardar cambios':'Añadir cuenta';
+    if(id){
+      const c=db.cuentas.find(x=>x.id===id);
+      document.getElementById('c-id').value=c.id;
+      document.getElementById('c-grupo').value=c.grupo;
+      document.getElementById('c-empresa').value=c.empresa;
+      document.getElementById('c-tipo').value=c.tipo;
+      document.getElementById('c-estado').value=c.estado;
+      document.getElementById('c-balance').value=c.balance;
+      document.getElementById('c-pnl').value=c.pnl||0;
+      document.getElementById('c-tp').value=c.tp||'';
+      document.getElementById('c-sl').value=c.sl||'';
+      document.getElementById('c-fecha').value=c.fecha||'';
+      document.getElementById('c-suplente-de').value=c.supl||'';
+      document.getElementById('c-notas').value=c.notas||'';
+    } else {
+      document.getElementById('c-id').value='';
+      document.getElementById('c-pnl').value=0;
+      document.getElementById('c-balance').value=50000;
+      document.getElementById('c-tp').value='';
+      document.getElementById('c-sl').value='';
+      document.getElementById('c-fecha').value=today;
+      document.getElementById('c-notas').value='';
+      document.getElementById('c-suplente-de').value='';
+    }
+    document.getElementById('modal-cuenta').style.display='flex';
+  } else if(type==='operacion'){
+    editingId.operacion=id||null;
+    document.getElementById('modal-op-title').textContent=id?'Editar operación':'Nueva operación';
+    document.getElementById('btn-save-op').textContent=id?'Guardar cambios':'Añadir operación';
+    populateCuentaSelect();
+    if(id){
+      const o=db.operaciones.find(x=>x.id===id);
+      document.getElementById('op-fecha').value=o.fecha;
+      document.getElementById('op-cuenta').value=o.cuentaId;
+      document.getElementById('op-grupo').value=o.grupo;
+      document.getElementById('op-instrumento').value=o.instrumento;
+      document.getElementById('op-dir').value=o.dir;
+      document.getElementById('op-contratos').value=o.contratos;
+      document.getElementById('op-entrada').value=o.entrada||'';
+      document.getElementById('op-salida').value=o.salida||'';
+      document.getElementById('op-pnl').value=o.pnl;
+      document.getElementById('op-resultado').value=o.resultado;
+      document.getElementById('op-duracion').value=o.duracion||'';
+      document.getElementById('op-setup').value=o.setup||'';
+      document.getElementById('op-notas').value=o.notas||'';
+    } else {
+      document.getElementById('op-fecha').value=today;
+      document.getElementById('op-pnl').value='';
+      document.getElementById('op-entrada').value='';
+      document.getElementById('op-salida').value='';
+      document.getElementById('op-duracion').value='';
+      document.getElementById('op-setup').value='';
+      document.getElementById('op-notas').value='';
+    }
+    document.getElementById('modal-operacion').style.display='flex';
+  } else if(type==='semana'){
+    editingId.semana=id||null;
+    document.getElementById('modal-sem-title').textContent=id?'Editar semana':'Nueva semana';
+    document.getElementById('btn-save-sem').textContent=id?'Guardar cambios':'Añadir semana';
+    if(id){
+      const s=db.semanas.find(x=>x.id===id);
+      document.getElementById('sem-id').value=s.semana;
+      document.getElementById('sem-fecha').value=s.fecha;
+      document.getElementById('sem-grupo').value=s.grupo;
+      document.getElementById('sem-pnl').value=s.plSemana||0;
+      document.getElementById('sem-verdes').value=s.verdes||0;
+      document.getElementById('sem-rojas').value=s.rojas||0;
+      document.getElementById('sem-mejor').value=s.mejor||'';
+      document.getElementById('sem-peor').value=s.peor||'';
+      document.getElementById('sem-ops').value=s.ops||0;
+      document.getElementById('sem-wr').value=s.winRate||0;
+      document.getElementById('sem-pausa').value=s.pausa;
+      document.getElementById('sem-challenges').value=s.challenges||'';
+      document.getElementById('sem-notas').value=s.notas||'';
+    } else {
+      document.getElementById('sem-id').value='';
+      document.getElementById('sem-fecha').value=today;
+      document.getElementById('sem-pnl').value=0;
+      document.getElementById('sem-verdes').value=0;
+      document.getElementById('sem-rojas').value=0;
+      document.getElementById('sem-ops').value=0;
+      document.getElementById('sem-wr').value=0;
+      document.getElementById('sem-mejor').value='';
+      document.getElementById('sem-peor').value='';
+      document.getElementById('sem-challenges').value='';
+      document.getElementById('sem-notas').value='';
+    }
+    document.getElementById('modal-semana').style.display='flex';
+  }
+}
+
+function closeModalById(id){document.getElementById(id).style.display='none';}
+function overlayClose(e,id){if(e.target===document.getElementById(id))closeModalById(id);}
+
+function editGrupo(id){openModal('grupo',id);}
+function editCuenta(id){openModal('cuenta',id);}
+function editOperacion(id){openModal('operacion',id);}
+function editSemana(id){openModal('semana',id);}
+
+// ─── Saves ────────────────────────────────────────────────────────────────────
+function saveGrupo(){
+  const nombre=document.getElementById('g-nombre').value.trim();
+  if(!nombre){alert('El nombre del grupo es obligatorio.');return;}
+  const obj={
+    id:editingId.grupo||uid(),
+    nombre,
+    empresa:document.getElementById('g-empresa').value,
+    cuentasActivas:parseInt(document.getElementById('g-cuentas').value)||4,
+    suplente:document.getElementById('g-suplente').value,
+    challenge:document.getElementById('g-challenge').value,
+    empresaChall:document.getElementById('g-empresa-chall').value,
+    estado:document.getElementById('g-estado').value,
+    pausa:document.getElementById('g-pausa').value,
+    notas:document.getElementById('g-notas').value,
+    cuentasVerdes:0,cuentasRojas:0,plSemana:0,plTotal:0,drawdown:0
+  };
+  if(editingId.grupo){
+    const i=db.grupos.findIndex(x=>x.id===editingId.grupo);
+    if(i>=0){const old=db.grupos[i];obj.cuentasVerdes=old.cuentasVerdes;obj.cuentasRojas=old.cuentasRojas;obj.plSemana=old.plSemana;obj.plTotal=old.plTotal;obj.drawdown=old.drawdown;db.grupos[i]=obj;}
+  } else {
+    db.grupos.push(obj);
+  }
+  save();closeModalById('modal-grupo');renderAll();
+}
+
+function saveCuenta(){
+  const id=document.getElementById('c-id').value.trim();
+  if(!id){alert('El ID de la cuenta es obligatorio.');return;}
+  const obj={
+    id,
+    grupo:document.getElementById('c-grupo').value,
+    empresa:document.getElementById('c-empresa').value,
+    tipo:document.getElementById('c-tipo').value,
+    estado:document.getElementById('c-estado').value,
+    balance:parseFloat(document.getElementById('c-balance').value)||50000,
+    pnl:parseFloat(document.getElementById('c-pnl').value)||0,
+    tp:parseFloat(document.getElementById('c-tp').value)||null,
+    sl:parseFloat(document.getElementById('c-sl').value)||null,
+    fecha:document.getElementById('c-fecha').value,
+    supl:document.getElementById('c-suplente-de').value,
+    notas:document.getElementById('c-notas').value,
+  };
+  if(editingId.cuenta){
+    const i=db.cuentas.findIndex(x=>x.id===editingId.cuenta);
+    if(i>=0)db.cuentas[i]=obj;
+  } else {
+    if(db.cuentas.find(x=>x.id===id)){alert('Ya existe una cuenta con ese ID.');return;}
+    db.cuentas.push(obj);
+  }
+  save();closeModalById('modal-cuenta');renderAll();
+}
+
+function saveOperacion(){
+  const cuentaId=document.getElementById('op-cuenta').value;
+  const pnl=parseFloat(document.getElementById('op-pnl').value);
+  const fecha=document.getElementById('op-fecha').value;
+  if(!cuentaId||!fecha||isNaN(pnl)){alert('Fecha, cuenta y P&L son obligatorios.');return;}
+  const obj={
+    id:editingId.operacion||uid(),
+    fecha,
+    cuentaId,
+    grupo:document.getElementById('op-grupo').value,
+    instrumento:document.getElementById('op-instrumento').value,
+    dir:document.getElementById('op-dir').value,
+    entrada:parseFloat(document.getElementById('op-entrada').value)||null,
+    salida:parseFloat(document.getElementById('op-salida').value)||null,
+    contratos:parseInt(document.getElementById('op-contratos').value)||1,
+    pnl,
+    resultado:document.getElementById('op-resultado').value,
+    duracion:parseInt(document.getElementById('op-duracion').value)||null,
+    setup:document.getElementById('op-setup').value,
+    notas:document.getElementById('op-notas').value,
+  };
+  if(editingId.operacion){
+    const i=db.operaciones.findIndex(x=>x.id===editingId.operacion);
+    if(i>=0)db.operaciones[i]=obj;
+  } else {
+    db.operaciones.unshift(obj);
+  }
+  // Update account P&L
+  const c=db.cuentas.find(x=>x.id===cuentaId);
+  if(c&&!editingId.operacion){c.pnl=(c.pnl||0)+pnl;}
+  save();closeModalById('modal-operacion');renderAll();
+}
+
+function saveSemana(){
+  const semId=document.getElementById('sem-id').value.trim();
+  const fecha=document.getElementById('sem-fecha').value;
+  const grupo=document.getElementById('sem-grupo').value;
+  if(!semId||!fecha){alert('La semana y fecha son obligatorias.');return;}
+  const obj={
+    id:editingId.semana||uid(),
+    semana:semId,fecha,grupo,
+    plSemana:parseFloat(document.getElementById('sem-pnl').value)||0,
+    pctCapital:parseFloat(document.getElementById('sem-pnl').value)/200000||0,
+    verdes:parseInt(document.getElementById('sem-verdes').value)||0,
+    rojas:parseInt(document.getElementById('sem-rojas').value)||0,
+    mejor:document.getElementById('sem-mejor').value,
+    peor:document.getElementById('sem-peor').value,
+    ops:parseInt(document.getElementById('sem-ops').value)||0,
+    winRate:parseFloat(document.getElementById('sem-wr').value)||0,
+    pausa:document.getElementById('sem-pausa').value,
+    challenges:document.getElementById('sem-challenges').value,
+    notas:document.getElementById('sem-notas').value,
+  };
+  if(editingId.semana){
+    const i=db.semanas.findIndex(x=>x.id===editingId.semana);
+    if(i>=0)db.semanas[i]=obj;
+  } else {
+    db.semanas.push(obj);
+  }
+  save();closeModalById('modal-semana');renderAll();
+}
+
+function deleteGrupo(id){if(!confirm('¿Eliminar este grupo?'))return;db.grupos=db.grupos.filter(g=>g.id!==id);save();renderAll();}
+
+// ─── Export / Import ──────────────────────────────────────────────────────────
+function exportData(){
+  const blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='plan-futuros-backup.json';a.click();
+}
+function importData(){
+  const inp=document.createElement('input');inp.type='file';inp.accept='.json';
+  inp.onchange=e=>{
+    const f=e.target.files[0];if(!f)return;
+    const r=new FileReader();
+    r.onload=ev=>{try{db=JSON.parse(ev.target.result);save();renderAll();alert('✅ Datos importados correctamente.');}catch(err){alert('Error al importar: '+err.message);}};
+    r.readAsText(f);
+  };inp.click();
+}
+
+
+// ─── Calendar State ───────────────────────────────────────────────────────────
+let calYear = new Date().getFullYear();
+let calMonth = new Date().getMonth();
+let calMode = 'money';
+let calYearViewActive = false;
+const MESES_FULL = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+
+function calPrev(){
+  if(calYearViewActive){calYear--;renderCalendario();return;}
+  calMonth--;if(calMonth<0){calMonth=11;calYear--;}renderCalendario();
+}
+function calNext(){
+  if(calYearViewActive){calYear++;renderCalendario();return;}
+  calMonth++;if(calMonth>11){calMonth=0;calYear++;}renderCalendario();
+}
+function setCalMode(m){
+  calMode=m;
+  document.getElementById('cal-mode-money').classList.toggle('active',m==='money');
+  document.getElementById('cal-mode-pct').classList.toggle('active',m==='pct');
+  renderCalendario();
+}
+function toggleYearView(){
+  calYearViewActive=!calYearViewActive;
+  document.getElementById('cal-month-view').style.display=calYearViewActive?'none':'';
+  document.getElementById('cal-year-view').style.display=calYearViewActive?'':'none';
+  document.getElementById('btn-year-view').textContent=calYearViewActive?'Vista Mensual':'Vista Anual';
+  renderCalendario();
+}
+function populateCalCuentaSelect(){
+  const el=document.getElementById('cal-filter-cuenta');
+  if(!el)return;
+  const cur=el.value;
+  el.innerHTML='<option value="">Todas las cuentas</option>'+db.cuentas.map(c=>`<option value="${c.id}">${c.id}</option>`).join('');
+  el.value=cur;
+}
+function calGetOps(){
+  const grupoF=document.getElementById('cal-filter-grupo')?.value||'';
+  const cuentaF=document.getElementById('cal-filter-cuenta')?.value||'';
+  return db.operaciones.filter(o=>!grupoF||o.grupo===grupoF).filter(o=>!cuentaF||o.cuentaId===cuentaF);
+}
+function calAggByDate(ops){
+  const map={};
+  ops.forEach(o=>{
+    if(!o.fecha)return;
+    if(!map[o.fecha])map[o.fecha]={pnl:0,ops:0};
+    map[o.fecha].pnl+=(o.pnl||0);
+    map[o.fecha].ops++;
+  });
+  return map;
+}
+function calFmtVal(pnl,totalBalance){
+  if(calMode==='pct'){
+    const base=totalBalance||200000;
+    const p=(pnl/base*100);
+    return (p>=0?'+':'')+p.toFixed(2)+'%';
+  }
+  return (pnl>=0?'+':'')+fmt(pnl);
+}
+function renderCalendario(){
+  const labelEl=document.getElementById('cal-month-label');
+  if(labelEl){
+    labelEl.textContent=calYearViewActive?String(calYear):MESES_FULL[calMonth]+' '+calYear;
+  }
+  const ops=calGetOps();
+  const totalBalance=db.cuentas.filter(c=>c.estado==='ACTIVA'||c.estado==='EXAM').reduce((s,c)=>s+(c.balance||0),0)||200000;
+  if(calYearViewActive){renderYearCalView(ops,totalBalance);return;}
+  renderMonthCalView(ops,totalBalance);
+}
+function renderCalKPIs(ops,totalBalance){
+  const el=document.getElementById('cal-kpis');
+  if(!el)return;
+  const totalPnl=ops.reduce((s,o)=>s+(o.pnl||0),0);
+  const dias=[...new Set(ops.map(o=>o.fecha))];
+  const winDays=dias.filter(d=>ops.filter(o=>o.fecha===d).reduce((s,o)=>s+(o.pnl||0),0)>0).length;
+  const lossDays=dias.filter(d=>ops.filter(o=>o.fecha===d).reduce((s,o)=>s+(o.pnl||0),0)<0).length;
+  const pctVal=(totalPnl/totalBalance*100);
+  el.innerHTML=`
+    <div class="cal-kpi"><div class="cal-kpi-icon">📈</div><div><div class="cal-kpi-label">P&L MENSUAL</div><div class="cal-kpi-val" style="color:${totalPnl>=0?'#16a34a':'#dc2626'}">${calMode==='pct'?(pctVal>=0?'+':'')+pctVal.toFixed(2)+'%':fmt(totalPnl)}</div></div></div>
+    <div class="cal-kpi"><div class="cal-kpi-icon">🔢</div><div><div class="cal-kpi-label">TOTAL TRADES</div><div class="cal-kpi-val">${ops.length}</div></div></div>
+    <div class="cal-kpi"><div class="cal-kpi-icon">🟢</div><div><div class="cal-kpi-label">DÍAS GANADORES</div><div class="cal-kpi-val" style="color:#16a34a">${winDays}</div></div></div>
+    <div class="cal-kpi"><div class="cal-kpi-icon">🔴</div><div><div class="cal-kpi-label">DÍAS PERDEDORES</div><div class="cal-kpi-val" style="color:#dc2626">${lossDays}</div></div></div>
+  `;
+}
+function renderMonthCalView(ops,totalBalance){
+  const monthOps=ops.filter(o=>{
+    if(!o.fecha)return false;
+    const d=new Date(o.fecha+'T12:00:00');
+    return d.getFullYear()===calYear&&d.getMonth()===calMonth;
+  });
+  renderCalKPIs(monthOps,totalBalance);
+  const byDate=calAggByDate(monthOps);
+  const today=new Date().toISOString().slice(0,10);
+  const firstDay=new Date(calYear,calMonth,1).getDay();
+  const daysInMonth=new Date(calYear,calMonth+1,0).getDate();
+  const tbody=document.getElementById('cal-tbody');
+  if(!tbody)return;
+  let html='';let day=1;let weekNum=1;
+  const totalWeeks=Math.ceil((firstDay+daysInMonth)/7);
+  for(let week=0;week<totalWeeks;week++){
+    html+='<tr>';
+    let weekPnl=0;let weekOps=0;
+    for(let dow=0;dow<7;dow++){
+      const cellIdx=week*7+dow;
+      if(cellIdx<firstDay||day>daysInMonth){
+        html+='<td class="cal-cell empty-day"></td>';
+      } else {
+        const dateStr=`${calYear}-${String(calMonth+1).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+        const data=byDate[dateStr];
+        const pnl=data?data.pnl:null;
+        const numOps=data?data.ops:0;
+        if(pnl!==null){weekPnl+=pnl;weekOps+=numOps;}
+        const isToday=dateStr===today;
+        const pnlClass=pnl===null?'zero':pnl>0?'pos':pnl<0?'neg':'zero';
+        const valStr=pnl!==null?calFmtVal(pnl,totalBalance):'';
+        html+=`<td class="cal-cell${isToday?' today':''}">
+          <div class="cal-day-num">${day}</div>
+          ${pnl!==null?`<div class="cal-day-pnl ${pnlClass}">${valStr}</div><div class="cal-day-trades">${numOps} trade${numOps!==1?'s':''}</div><div class="cal-day-bar ${pnlClass}"></div>`:''}
+        </td>`;
+        day++;
+      }
+    }
+    const wPnlClass=weekPnl>0?'pos':weekPnl<0?'neg':'zero';
+    html+=`<td class="cal-week-cell">
+      <div class="cal-week-label">Semana ${weekNum}</div>
+      <div class="cal-week-pnl ${wPnlClass}">${weekOps>0?calFmtVal(weekPnl,totalBalance):'—'}</div>
+      <div class="cal-week-trades">${weekOps>0?weekOps+' trades':''}</div>
+    </td>`;
+    weekNum++;html+='</tr>';
+    if(day>daysInMonth)break;
+  }
+  tbody.innerHTML=html;
+}
+function renderYearCalView(ops,totalBalance){
+  const el=document.getElementById('year-grid');
+  if(!el)return;
+  const yearOps=ops.filter(o=>{
+    if(!o.fecha)return false;
+    return new Date(o.fecha+'T12:00:00').getFullYear()===calYear;
+  });
+  renderCalKPIs(yearOps,totalBalance);
+  el.innerHTML=MESES_FULL.map((m,mi)=>{
+    const mOps=ops.filter(o=>{
+      if(!o.fecha)return false;
+      const d=new Date(o.fecha+'T12:00:00');
+      return d.getFullYear()===calYear&&d.getMonth()===mi;
+    });
+    const pnl=mOps.reduce((s,o)=>s+(o.pnl||0),0);
+    const dias=[...new Set(mOps.map(o=>o.fecha))];
+    const winD=dias.filter(d=>mOps.filter(o=>o.fecha===d).reduce((s,o)=>s+(o.pnl||0),0)>0).length;
+    const lossD=dias.filter(d=>mOps.filter(o=>o.fecha===d).reduce((s,o)=>s+(o.pnl||0),0)<0).length;
+    const pnlColor=pnl>0?'#16a34a':pnl<0?'#dc2626':'#94a3b8';
+    return`<div class="year-month-card" onclick="goToCalMonth(${mi})">
+      <div class="year-month-name">${m} ${calYear}</div>
+      <div class="year-month-pnl" style="color:${pnlColor}">${mOps.length?calFmtVal(pnl,totalBalance):'—'}</div>
+      <div class="year-month-meta">${mOps.length} trades · ✅${winD} ❌${lossD}</div>
+    </div>`;
+  }).join('');
+}
+function goToCalMonth(mi){
+  calMonth=mi;calYearViewActive=false;
+  document.getElementById('cal-month-view').style.display='';
+  document.getElementById('cal-year-view').style.display='none';
+  document.getElementById('btn-year-view').textContent='Vista Anual';
+  renderCalendario();
+}
+
+// ─── Init ─────────────────────────────────────────────────────────────────────
+load();
+renderAll();
+// ─── REVISIÓN DOMINICAL ───────────────────────────────────────────────────────
+const DOM_CHECKS = [
+  'dn-1','dn-2','dn-3','dn-4','dn-5',
+  'dw-1','dw-2','dw-3','dw-4','dw-5','dw-6','dw-7',
+  'dd-1','dd-2','dd-3','dd-4','dd-5','dd-6','dd-7',
+  'dm-1','dm-2','dm-3','dm-4','dm-5'
+];
+const DOM_LABELS = {
+  'dn-1':'Sin drawdown límite','dn-2':'Ningún examen quemado','dn-3':'MAESTRA en positivo',
+  'dn-4':'Lotes correctos','dn-5':'Noticias gestionadas',
+  'dw-1':'P&L revisado','dw-2':'G2 lejos del drawdown','dw-3':'Exámenes revisados',
+  'dw-4':'Examen casi pasado gestionado','dw-5':'Semana anotada','dw-6':'Suplentes revisados','dw-7':'Plan próxima semana',
+  'dd-1':'G2 mantiene 0.5:1','dd-2':'G2 reducido a 0.25:1','dd-3':'Examen movido a G1',
+  'dd-4':'Suplente activado','dd-5':'Nuevo examen comprado','dd-6':'G2 pausado','dd-7':'G1 lotes aumentados',
+  'dm-1':'Exámenes reasignados','dm-2':'G1 vs G2 comparado','dm-3':'Compra evaluada',
+  'dm-4':'Retiros calculados','dm-5':'Plan mes ajustado'
+};
+
+function getDomingos(){ return JSON.parse(localStorage.getItem('pft_domingos')||'[]'); }
+function saveDomingosLS(arr){ localStorage.setItem('pft_domingos',JSON.stringify(arr)); }
+
+function newDomingo(){
+  DOM_CHECKS.forEach(id=>{ const el=document.getElementById(id); if(el) el.checked=false; });
+  const nota=document.getElementById('dom-notas'); if(nota) nota.value='';
+  const fecha=document.getElementById('dom-fecha');
+  if(fecha){ const now=new Date(); fecha.value=now.toISOString().split('T')[0]; }
+  ['dom-estado-master','dom-estado-g1','dom-estado-g2','dom-estado-supl'].forEach(id=>{
+    const el=document.getElementById(id); if(el) el.selectedIndex=0;
+  });
+  showToast('Nueva revisión lista — completa el checklist y guarda',false,true);
+}
+
+function saveDomingo(){
+  const fecha=document.getElementById('dom-fecha')?.value;
+  if(!fecha){ showToast('Selecciona la fecha primero',true,false); return; }
+  const checks={};
+  DOM_CHECKS.forEach(id=>{ const el=document.getElementById(id); if(el) checks[id]=el.checked; });
+  const score=Object.values(checks).filter(Boolean).length;
+  const total=DOM_CHECKS.length;
+  const notas=document.getElementById('dom-notas')?.value||'';
+  const estadoMaster=document.getElementById('dom-estado-master')?.value||'';
+  const estadoG1=document.getElementById('dom-estado-g1')?.value||'';
+  const estadoG2=document.getElementById('dom-estado-g2')?.value||'';
+  const estadoSupl=document.getElementById('dom-estado-supl')?.value||'';
+
+  const domingos=getDomingos();
+  const idx=domingos.findIndex(d=>d.fecha===fecha);
+  const entry={id:'dom-'+Date.now(),fecha,checks,score,total,notas,estadoMaster,estadoG1,estadoG2,estadoSupl};
+  if(idx>=0) domingos[idx]=entry; else domingos.unshift(entry);
+  saveDomingosLS(domingos);
+  renderDomingo();
+  showToast(`✅ Revisión del ${fecha} guardada — ${score}/${total} checks completados`,false,score>=15);
+}
+
+function deleteDomingo(id){
+  if(!confirm('¿Eliminar esta revisión?')) return;
+  const domingos=getDomingos().filter(d=>d.id!==id);
+  saveDomingosLS(domingos);
+  renderDomingo();
+}
+
+function loadDomingoFromHistory(entry){
+  const fecha=document.getElementById('dom-fecha'); if(fecha) fecha.value=entry.fecha;
+  DOM_CHECKS.forEach(id=>{ const el=document.getElementById(id); if(el) el.checked=!!(entry.checks&&entry.checks[id]); });
+  const nota=document.getElementById('dom-notas'); if(nota) nota.value=entry.notas||'';
+  const setSelect=(id,val)=>{ const el=document.getElementById(id); if(el&&val){ for(let o of el.options){ if(o.value===val){el.value=val;break;} } } };
+  setSelect('dom-estado-master',entry.estadoMaster);
+  setSelect('dom-estado-g1',entry.estadoG1);
+  setSelect('dom-estado-g2',entry.estadoG2);
+  setSelect('dom-estado-supl',entry.estadoSupl);
+  showToast('Revisión cargada — edita y guarda para actualizar',false,true);
+}
+
+function renderDomingo(){
+  const hist=document.getElementById('dom-historial');
+  const countEl=document.getElementById('dom-count');
+  if(!hist) return;
+  const domingos=getDomingos();
+  if(countEl) countEl.textContent=domingos.length+' revisiones guardadas';
+  if(!domingos.length){
+    hist.innerHTML='<div style="text-align:center;color:#64748b;font-size:13px;padding:24px">Sin revisiones guardadas aún. Completa el checklist y pulsa Guardar.</div>';
+    return;
+  }
+  hist.innerHTML=domingos.map(d=>{
+    const pct=Math.round((d.score/d.total)*100);
+    const color=pct>=80?'#22c55e':pct>=50?'#f59e0b':'#ef4444';
+    const tags=DOM_CHECKS.filter(id=>d.checks&&d.checks[id]).slice(0,6)
+      .map(id=>`<span class="dom-hist-tag ok">${DOM_LABELS[id]||id}</span>`).join('');
+    const estados=[d.estadoMaster,d.estadoG1,d.estadoG2,d.estadoSupl].filter(Boolean)
+      .map(e=>`<span class="dom-hist-tag">${e}</span>`).join('');
+    return `<div class="dom-hist-item" onclick="loadDomingoFromHistory(${JSON.stringify(d).replace(/"/g,'&quot;')})" style="cursor:pointer">
+      <div class="dom-hist-head">
+        <span class="dom-hist-date">📅 ${d.fecha}</span>
+        <div style="display:flex;align-items:center;gap:10px">
+          <span class="dom-hist-score" style="color:${color}">${d.score}/${d.total} checks (${pct}%)</span>
+          <button class="dom-hist-del" onclick="event.stopPropagation();deleteDomingo('${d.id}')" title="Eliminar">🗑</button>
+        </div>
+      </div>
+      <div class="dom-score-bar"><div class="dom-score-fill" style="width:${pct}%;background:${color}"></div></div>
+      <div class="dom-hist-tags">${tags}${estados}</div>
+      ${d.notas?`<div class="dom-hist-nota">"${d.notas.slice(0,120)}${d.notas.length>120?'…':''}"</div>`:''}
+    </div>`;
+  }).join('');
+}
+// Inicializar fecha del domingo al cargar
+document.addEventListener('DOMContentLoaded',function(){
+  const f=document.getElementById('dom-fecha');
+  if(f) f.value=new Date().toISOString().split('T')[0];
+});
+</script>
+</body>
+</html>
